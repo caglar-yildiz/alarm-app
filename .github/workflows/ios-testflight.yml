@@ -1,8 +1,9 @@
 name: iOS TestFlight
 
 # Builds a signed iPhone app (with its widget) and sends it to App Store Connect, where it shows up in
-# TestFlight. Needs the repository secrets ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8: an App Store
-# Connect team API key with the App Manager role (the same key the other apps of this team use).
+# TestFlight. Needs the secrets ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 in the app-store-signing
+# environment (Settings → Environments), like play-signing for the Play bundle: an App Store Connect
+# team API key with the App Manager role (the same key the other apps of this team use).
 # The build number is this workflow's run number; the version comes from ios/project.yml.
 # Setup steps: ios/README.md, "TestFlight".
 
@@ -22,6 +23,7 @@ jobs:
     name: Build and send to TestFlight
     runs-on: macos-26
     timeout-minutes: 60
+    environment: app-store-signing
     env:
       APP_ID: com.caglaryildiz.alarm
       WIDGET_ID: com.caglaryildiz.alarm.widget
@@ -43,7 +45,7 @@ jobs:
           for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
-          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+          if [ -n "$missing" ]; then echo "::error::Missing secrets in the app-store-signing environment:$missing"; exit 1; fi
 
       - name: Use the newest Xcode
         run: |
