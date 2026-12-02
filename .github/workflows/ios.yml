@@ -42,6 +42,18 @@ jobs:
             -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO test 2>&1 | tee build.log | grep -E 'error:|warning: .*deprecated|Test Case .* (passed|failed)|\*\* (BUILD|TEST)' || true
           grep -q '\*\* TEST SUCCEEDED \*\*' build.log
 
+      - name: Release build for a real iPhone (unsigned), as TestFlight builds it
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild build -project BENG.xcodeproj -scheme BENG -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath DerivedDataRelease \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee release.log | grep -E 'error:|\*\* BUILD' || true
+          grep -q '\*\* BUILD SUCCEEDED \*\*' release.log
+          app=DerivedDataRelease/Build/Products/Release-iphoneos/BENG.app
+          plutil -lint "$app/PrivacyInfo.xcprivacy" "$app/PlugIns/BENGWidget.appex/PrivacyInfo.xcprivacy"
+          if [ -e "$app/BENG.storekit" ]; then echo "::error::The StoreKit test file ended up in the app"; exit 1; fi
+
       - name: Screenshots of every tab (demo data)
         run: |
           cd ios

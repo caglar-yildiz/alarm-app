@@ -40,6 +40,51 @@ dosyasındadır.
 GitHub Actions'taki **iOS app** iş akışı (`.github/workflows/ios.yml`) her `ios/` değişikliğinde projeyi
 macOS'ta üretir, derler ve testleri simülatörde çalıştırır.
 
+## TestFlight
+
+Memo Everything (`script-prep`) ile aynı yöntem: Mac gerekmez, imzalama GitHub Actions'ta her derlemede
+App Store Connect API'si ile sıfırdan yapılır, saklanan bir sertifika yoktur.
+
+**Bir kez yapılacaklar**
+
+1. **API anahtarı → GitHub secrets.** Memo Everything aynı Apple geliştirici hesabındaysa onun anahtarı
+   burada da çalışır. GitHub secret değerleri geri okunamadığı için anahtar dosyası (`AuthKey_….p8`)
+   elinde değilse yeni bir tane oluştur: App Store Connect → **Users and Access → Integrations →
+   App Store Connect API → Team Keys → +**, rol **App Manager**, `.p8` dosyasını indir (bir kez indirilir).
+   Sonra bu depoda GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
+
+   | Secret | Değer |
+   | --- | --- |
+   | `ASC_KEY_ID` | Anahtarın Key ID'si (ör. `2X9R4HXF34`) |
+   | `ASC_ISSUER_ID` | Aynı sayfanın üstündeki Issuer ID |
+   | `ASC_KEY_P8` | `.p8` dosyasının tüm metni (`-----BEGIN PRIVATE KEY-----` satırları dahil) |
+
+2. **App Group.** developer.apple.com → **Certificates, Identifiers & Profiles → Identifiers** → sağ
+   üstteki açılır menüden **App Groups** → **+** → açıklama `BENG`, kimlik `group.com.caglaryildiz.alarm`.
+3. **Uygulama kimlikleri.** Identifiers → **+** → App IDs → App:
+   - `com.caglaryildiz.alarm` (açıklama `BENG`)
+   - `com.caglaryildiz.alarm.widget` (açıklama `BENG widget`)
+
+   İkisinde de **App Groups**'u işaretle → **Configure** → `group.com.caglaryildiz.alarm` → Save.
+   (İş akışı eksik kimliği kendisi kaydeder ama gruba atamayı Apple'ın API'si yapamaz; atama yoksa iş
+   akışı durur ve ne yapılacağını yazar.)
+4. **Uygulama kaydı.** App Store Connect → **Apps → + → New App**: iOS, ad `BENG Alarm: Wake-Up Missions`
+   (alınmışsa başka bir ad), birincil dil English (U.S.), bundle ID `com.caglaryildiz.alarm`,
+   SKU `beng-alarm`.
+
+**Her sürümde**
+
+GitHub → **Actions → iOS TestFlight → Run workflow** (`main` dalında). Derleme numarası iş akışının çalışma
+numarasıdır; sürüm (`1.0.0`) `project.yml` içindeki `MARKETING_VERSION`'dır. 10–30 dakika sonra App Store
+Connect'te **TestFlight** sekmesinde görünür. Kendini **Internal Testing** grubuna ekle, iPhone'a
+**TestFlight** uygulamasını kur ve daveti kabul et.
+
+"Upload succeeded" yalnızca Apple'ın dosyayı aldığı anlamına gelir. Apple sonradan reddederse derleme hiçbir
+yerde görünmez; sebep yalnızca hesap sahibine e-postayla gelir (ITMS kodlarıyla). Gizlilik bildirimleri
+(`BENG/PrivacyInfo.xcprivacy`, `BENGWidget/PrivacyInfo.xcprivacy`) bu yüzden hazır ve iş akışı yüklemeden önce
+bunları kontrol eder. Her `ios/` değişikliğinde çalışan **iOS app** iş akışı da Release derlemesini imzasız
+olarak dener.
+
 ## Alarm nasıl çalar? (Android'den farkları)
 
 iOS, uygulamanın arka planda kendi ekranını açmasına veya sesi kilitlemesine izin vermez. Bunun yerine:
