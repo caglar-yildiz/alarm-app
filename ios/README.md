@@ -51,7 +51,11 @@ App Store Connect API'si ile sıfırdan yapılır, saklanan bir sertifika yoktur
    burada da çalışır. GitHub secret değerleri geri okunamadığı için anahtar dosyası (`AuthKey_….p8`)
    elinde değilse yeni bir tane oluştur: App Store Connect → **Users and Access → Integrations →
    App Store Connect API → Team Keys → +**, rol **App Manager**, `.p8` dosyasını indir (bir kez indirilir).
-   Sonra bu depoda GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
+   Sonra bu depoda GitHub → **Settings → Environments → New environment** → ad `app-store-signing`
+   (Play için kullanılan `play-signing` gibi). **Deployment branches and tags** → *Selected branches and
+   tags* → `main` ekle; böylece imza anahtarına yalnızca `main`'den çalışan iş akışı ulaşır. İstersen
+   **Required reviewers**'a kendini ekle: her TestFlight gönderimi senin onayını bekler. Sonra aynı
+   sayfada **Environment secrets → Add environment secret**:
 
    | Secret | Değer |
    | --- | --- |
