@@ -23,6 +23,12 @@ targets:
     platform: iOS
     sources:
       - path: BENG
+        excludes:
+          - PrivacyInfo.xcprivacy
+          - BENG.storekit
+      # The privacy manifest must be copied into the app; listed on its own so it always is.
+      - path: BENG/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: Core
     info:
       path: BENG/Info.plist
@@ -61,6 +67,10 @@ targets:
     platform: iOS
     sources:
       - path: BENGWidget
+        excludes:
+          - PrivacyInfo.xcprivacy
+      - path: BENGWidget/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: Core
       - path: BENG/Resources/Localization
     info:
