@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">No hay alarmas programadas</string>
     <string name="alarm_permission_needed">Se necesita permiso de alarma</string>
     <string name="alarm_ringing">Alarma sonando</string>
-    <string name="ring_resumed">Reiniciar el teléfono no detiene la alarma. Apágala desde esta pantalla.</string>
+    <string name="ring_resumed">Reiniciar el teléfono, cerrar BENG o quitarle permisos no detiene la alarma. Apágala desde esta pantalla.</string>
     <string name="open_ringing_alarm">Abrir alarma que suena</string>
     <string name="alarm_switch_description">Alarma de las %s</string>
     <string name="alarm_date_passed">La fecha de la alarma ya pasó</string>
@@ -39,6 +39,9 @@
     <string name="permission_notifications_button">Permitir notificaciones</string>
     <string name="permission_full_screen">Se necesita el permiso de pantalla completa para mostrar la alarma en la pantalla de bloqueo.</string>
     <string name="permission_full_screen_button">Permitir en pantalla de bloqueo</string>
+    <string name="permission_ringing_channel">La notificación «%s» está desactivada o silenciada, así que la pantalla de la alarma no puede abrirse sola.</string>
+    <string name="permission_overlay">Permite que BENG se muestre sobre otras apps para que la pantalla de la alarma se abra al instante, incluso mientras usas el teléfono. Si no, en ese momento la alarma solo aparece como notificación. Si se abre una lista, elige BENG y activa el permiso.</string>
+    <string name="permission_overlay_button">Permitir sobre otras apps</string>
     <string name="channel_ringing">Alarmas sonando</string>
     <string name="notification_open_alarm">Abrir alarma</string>
     <string name="notification_ringing_text">Abre la alarma para apagarla o posponerla</string>

@@ -24,7 +24,7 @@
     <string name="no_alarm_planned">No alarm scheduled</string>
     <string name="alarm_permission_needed">Alarm permission required</string>
     <string name="alarm_ringing">Alarm ringing</string>
-    <string name="ring_resumed">Restarting the phone doesn’t stop the alarm. Turn it off from this screen.</string>
+    <string name="ring_resumed">Restarting the phone, closing BENG or turning off its permissions doesn’t stop the alarm. Turn it off from this screen.</string>
     <string name="open_ringing_alarm">Open ringing alarm</string>
     <string name="alarm_switch_description">%s alarm</string>
     <string name="alarm_date_passed">The alarm date has passed</string>
@@ -40,6 +40,9 @@
     <string name="permission_notifications_button">Allow notifications</string>
     <string name="permission_full_screen">Full-screen permission is needed to show the alarm on the lock screen.</string>
     <string name="permission_full_screen_button">Allow on lock screen</string>
+    <string name="permission_ringing_channel">The “%s” notification is turned off or silenced, so the alarm screen can’t open by itself.</string>
+    <string name="permission_overlay">Let BENG appear on top of other apps, so the alarm screen opens right away even while you’re using your phone. Otherwise the alarm only shows as a notification then. If a list opens, pick BENG and turn it on.</string>
+    <string name="permission_overlay_button">Allow on top of other apps</string>
     <string name="channel_ringing">Ringing alarms</string>
     <string name="notification_open_alarm">Open alarm</string>
     <string name="notification_ringing_text">Open the alarm to dismiss or snooze it</string>

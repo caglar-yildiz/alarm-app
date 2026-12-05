@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">Alarm planlanmadı</string>
     <string name="alarm_permission_needed">Alarm izni gerekli</string>
     <string name="alarm_ringing">Alarm çalıyor</string>
-    <string name="ring_resumed">Telefonu yeniden başlatmak alarmı durdurmaz. Alarmı bu ekrandan kapat.</string>
+    <string name="ring_resumed">Telefonu yeniden başlatmak, BENG\'i kapatmak ya da izinlerini kaldırmak alarmı durdurmaz. Alarmı bu ekrandan kapat.</string>
     <string name="open_ringing_alarm">Çalan alarmı aç</string>
     <string name="alarm_switch_description">%s alarmı</string>
     <string name="alarm_date_passed">Alarm tarihi geçti</string>
@@ -39,6 +39,9 @@
     <string name="permission_notifications_button">Bildirimlere izin ver</string>
     <string name="permission_full_screen">Alarm ekranının kilitliyken açılması için tam ekran izni gerekli.</string>
     <string name="permission_full_screen_button">Kilit ekranı iznini aç</string>
+    <string name="permission_ringing_channel">“%s” bildirimi kapatılmış ya da sessize alınmış. Bu yüzden alarm ekranı kendiliğinden açılamıyor.</string>
+    <string name="permission_overlay">Telefonu kullanırken de alarm ekranının hemen açılması için BENG\'in diğer uygulamaların üzerinde görünmesine izin ver. İzin yoksa alarm o sırada yalnızca bildirim olarak görünür. Liste açılırsa BENG\'i seç ve izni aç.</string>
+    <string name="permission_overlay_button">Üstte görünme iznini aç</string>
     <string name="channel_ringing">Çalan alarmlar</string>
     <string name="notification_open_alarm">Alarmı aç</string>
     <string name="notification_ringing_text">Kapatmak veya ertelemek için alarmı aç</string>

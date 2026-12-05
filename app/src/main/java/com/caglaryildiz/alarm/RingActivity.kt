@@ -61,7 +61,10 @@ open class RingActivity : AlarmScreen() {
     override fun onStart() {
         super.onStart()
         scannerOpen = false
-        if (!isPreview) RingService.screenVisible = true
+        if (!isPreview) {
+            RingService.screenVisible = true
+            reportScreen(RingService.SCREEN_SHOWN)
+        }
         RingService.listeners.add(onRingChanged)
         if (isPreview && RingService.active == null) startPreviewSound()
         render()
@@ -74,15 +77,17 @@ open class RingActivity : AlarmScreen() {
         if (!isPreview) {
             RingService.screenVisible = false
             // Going home, to Settings or turning the screen off while the alarm rings: bring the screen back.
-            val ring = RingService.active
-            if (ring != null && !scannerOpen && !isChangingConfigurations) {
-                runCatching {
-                    startService(Intent(this, RingService::class.java).setAction(RingService.SCREEN_LEFT)
-                        .putExtra("token", ring.token))
-                }
-            }
+            if (!scannerOpen && !isChangingConfigurations) reportScreen(RingService.SCREEN_LEFT)
         }
         super.onStop()
+    }
+
+    /** Tells the service that the alarm screen appeared or went away, so it can calm or renew the notification. */
+    private fun reportScreen(action: String) {
+        val ring = RingService.active ?: return
+        runCatching {
+            startService(Intent(this, RingService::class.java).setAction(action).putExtra("token", ring.token))
+        }
     }
 
     private fun startPreviewSound() {

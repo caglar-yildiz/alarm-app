@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">Geen wekker gepland</string>
     <string name="alarm_permission_needed">Wekkertoestemming vereist</string>
     <string name="alarm_ringing">Wekker gaat af</string>
-    <string name="ring_resumed">Je telefoon herstarten stopt de wekker niet. Zet hem uit via dit scherm.</string>
+    <string name="ring_resumed">Je telefoon herstarten, BENG sluiten of de toestemmingen intrekken stopt de wekker niet. Zet hem uit via dit scherm.</string>
     <string name="open_ringing_alarm">Afgaande wekker openen</string>
     <string name="alarm_switch_description">Wekker van %s</string>
     <string name="alarm_date_passed">De wekkerdatum is verstreken</string>
@@ -39,6 +39,9 @@
     <string name="permission_notifications_button">Meldingen toestaan</string>
     <string name="permission_full_screen">Volledig-scherm-toestemming is nodig om de wekker op het vergrendelscherm te tonen.</string>
     <string name="permission_full_screen_button">Toestaan op vergrendelscherm</string>
+    <string name="permission_ringing_channel">De melding ‘%s’ staat uit of op stil, waardoor het wekkerscherm niet vanzelf kan openen.</string>
+    <string name="permission_overlay">Sta BENG toe om boven andere apps te verschijnen, zodat het wekkerscherm meteen opent, ook terwijl je je telefoon gebruikt. Anders verschijnt de wekker dan alleen als melding. Als er een lijst opent, kies BENG en zet de toestemming aan.</string>
+    <string name="permission_overlay_button">Toestaan boven andere apps</string>
     <string name="channel_ringing">Afgaande wekkers</string>
     <string name="notification_open_alarm">Wekker openen</string>
     <string name="notification_ringing_text">Open de wekker om hem uit te zetten of te laten sluimeren</string>

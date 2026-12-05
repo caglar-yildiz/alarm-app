@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">予定されたアラームはありません</string>
     <string name="alarm_permission_needed">アラームの許可が必要です</string>
     <string name="alarm_ringing">アラームが鳴っています</string>
-    <string name="ring_resumed">スマホを再起動してもアラームは止まりません。この画面で止めてください。</string>
+    <string name="ring_resumed">スマホを再起動しても、BENG を終了しても、権限をオフにしてもアラームは止まりません。この画面で止めてください。</string>
     <string name="open_ringing_alarm">鳴っているアラームを開く</string>
     <string name="alarm_switch_description">%s のアラーム</string>
     <string name="alarm_date_passed">アラームの日付が過ぎています</string>
@@ -39,6 +39,9 @@
     <string name="permission_notifications_button">通知を許可</string>
     <string name="permission_full_screen">ロック画面にアラームを表示するには、全画面表示の許可が必要です。</string>
     <string name="permission_full_screen_button">ロック画面での表示を許可</string>
+    <string name="permission_ringing_channel">「%s」の通知がオフまたはサイレントになっているため、アラーム画面が自動で開きません。</string>
+    <string name="permission_overlay">BENG を他のアプリの上に重ねて表示できるようにすると、スマホの使用中でもアラーム画面がすぐに開きます。許可しない場合、使用中はアラームが通知としてのみ表示されます。一覧が開いたら BENG を選んでオンにしてください。</string>
+    <string name="permission_overlay_button">他のアプリの上への表示を許可</string>
     <string name="channel_ringing">鳴っているアラーム</string>
     <string name="notification_open_alarm">アラームを開く</string>
     <string name="notification_ringing_text">アラームを開いて停止またはスヌーズします</string>

@@ -1170,8 +1170,19 @@ class MainActivity : ReminderScreen() {
         Reminders(this).syncAll()
         render()
         refreshPremium()
-        // Only from the home screen, never on top of a ringing alarm.
-        if (RingService.active == null) ReviewPrompt.maybeAsk(this)
+        when {
+            // Opening the app is not a way around a ringing alarm: it leads straight to the alarm screen.
+            RingService.active != null -> openRingScreen()
+            // An alarm that was cut off mid-ring (the app was stopped, a permission was taken away) rings again.
+            alarms.resumeInterrupted() -> Unit
+            // Only from the home screen, never on top of a ringing alarm.
+            else -> ReviewPrompt.maybeAsk(this)
+        }
+    }
+
+    /** Brings the alarm screen that is already open back to the front instead of stacking a second one. */
+    private fun openRingScreen() {
+        startActivity(Intent(this, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
     }
 
     private fun render(animateTabChange: Boolean = false) {
@@ -1194,9 +1205,7 @@ class MainActivity : ReminderScreen() {
             val ringing = card()
             label(getString(R.string.alarm_ringing), 20f, ringing, bold = true).accessibilityHeading()
             if (ring.label.isNotBlank()) label(ring.label, parent = ringing)
-            button(getString(R.string.open_ringing_alarm), ringing) {
-                startActivity(Intent(this, RingActivity::class.java))
-            }
+            button(getString(R.string.open_ringing_alarm), ringing) { openRingScreen() }
         }
         when (tab) {
             Tab.PREMIUM -> { showPremium(); return }
@@ -1305,11 +1314,9 @@ class MainActivity : ReminderScreen() {
     }
 
     private fun showMissingPermissions() {
-        val notifications = getSystemService(NotificationManager::class.java)
+        val access = RingAccess(this)
         val exactAlarmMissing = !alarms.canSchedule()
-        val notificationsMissing = !notifications.areNotificationsEnabled()
-        val fullScreenMissing = Build.VERSION.SDK_INT >= 34 && !notifications.canUseFullScreenIntent()
-        if (!exactAlarmMissing && !notificationsMissing && !fullScreenMissing) return
+        if (!exactAlarmMissing && access.complete) return
 
         val permissions = card()
         label(getString(R.string.missing_permissions), 18f, permissions, bold = true).apply { accessibilityHeading() }
@@ -1319,14 +1326,26 @@ class MainActivity : ReminderScreen() {
                 openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
             }
         }
-        if (notificationsMissing) {
+        if (access.notificationsOff) {
             label(getString(R.string.permission_notifications), 14f, permissions, color = mutedColor)
             button(getString(R.string.permission_notifications_button), permissions, primary = false) { requestNotifications() }
+        } else if (access.channelQuiet) {
+            label(getString(R.string.permission_ringing_channel, getString(R.string.channel_ringing)), 14f,
+                permissions, color = mutedColor)
+            button(getString(R.string.notification_settings), permissions, primary = false) {
+                openSettings(access.channelSettings())
+            }
         }
-        if (fullScreenMissing) {
+        if (access.fullScreenOff) {
             label(getString(R.string.permission_full_screen), 14f, permissions, color = mutedColor)
             button(getString(R.string.permission_full_screen_button), permissions, primary = false) {
                 openSettings(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+            }
+        }
+        if (access.overlayOff) {
+            label(getString(R.string.permission_overlay), 14f, permissions, color = mutedColor)
+            button(getString(R.string.permission_overlay_button), permissions, primary = false) {
+                openSettings(access.overlaySettings())
             }
         }
     }
@@ -1545,8 +1564,15 @@ class MainActivity : ReminderScreen() {
         })
     }
 
-    private fun openSettings(action: String) {
-        startActivity(Intent(action, Uri.fromParts("package", packageName, null)))
+    private fun openSettings(action: String) = openSettings(Intent(action, Uri.fromParts("package", packageName, null)))
+
+    /** Phone makers drop or move some settings screens; the app's own settings page is always there. */
+    private fun openSettings(intent: Intent) {
+        runCatching { startActivity(intent) }.onFailure {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            }
+        }
     }
 
     private fun openEditor(alarm: Alarm?, enableOnSave: Boolean = false) {
