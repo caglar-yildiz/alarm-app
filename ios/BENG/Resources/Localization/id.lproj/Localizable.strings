@@ -125,6 +125,7 @@
 "editor_question_count" = "Jumlah soal";
 "editor_question_count_value" = "Jumlah soal · %ld";
 "editor_repeat_days" = "Hari pengulangan";
+"editor_saved_missing_permissions" = "Alarm disetel, tetapi ada izin yang belum diberikan. Periksa peringatan di layar utama.";
 "editor_select_all" = "Pilih semua";
 "editor_sound" = "Nada alarm";
 "editor_step_goal" = "Langkah yang harus ditempuh";
@@ -171,6 +172,7 @@
 "memory_wrong" = "Urutan salah. Mulai lagi atau tampilkan urutan sekali lagi.";
 "minutes_short" = "%ld mnt";
 "missing_permissions" = "Izin yang belum diberikan";
+"missing_permissions_intro" = "Tanpa izin ini, BENG tidak bisa berfungsi sepenuhnya. Aktifkan satu per satu:";
 "my_alarms" = "Alarm saya";
 "next_alarm" = "Alarm berikutnya";
 "no_alarm_planned" = "Tidak ada alarm terjadwal";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "Izinkan di layar kunci";
 "permission_notifications" = "Notifikasi diperlukan untuk pengingat, cek bangun, timer, dan waktu tidur.";
 "permission_notifications_button" = "Izinkan notifikasi";
+"permission_open_app_info" = "Buka info aplikasi";
+"permission_overlay" = "Izinkan BENG tampil di atas aplikasi lain agar layar alarm langsung terbuka meski ponsel sedang kamu gunakan. Tanpa izin ini, alarm saat itu hanya muncul sebagai notifikasi. Jika muncul daftar, pilih BENG lalu aktifkan izinnya.";
+"permission_overlay_button" = "Izinkan tampil di atas aplikasi lain";
+"permission_restricted_hint" = "Masih nonaktif. Jika tombolnya berwarna abu-abu atau ponsel menyebut setelan ini dibatasi, buka info aplikasi BENG dengan tombol di bawah, ketuk ⋮ di kanan atas, lalu izinkan setelan terbatas. Setelah itu, aktifkan lagi izin ini.";
+"permission_ringing_channel" = "Notifikasi “%@” dimatikan atau disenyapkan, sehingga layar alarm tidak bisa terbuka sendiri.";
+"permission_still_off" = "Masih nonaktif. BENG tidak bisa berfungsi sepenuhnya sebelum izin ini aktif. Ketuk tombolnya lagi dan izinkan.";
 "premium_active_note" = "Semua misi Premium dan cek bangun tersedia untukmu.";
 "premium_auto_renew" = "Diperpanjang otomatis. Batalkan kapan saja di langganan Akun Apple kamu.";
 "premium_back_to_alarm" = "Kembali ke setelan alarm";
@@ -278,7 +286,7 @@
 "reset" = "Setel ulang";
 "restart" = "Mulai ulang";
 "resume" = "Lanjutkan";
-"ring_resumed" = "Memulai ulang ponsel tidak menghentikan alarm. Matikan dari layar ini.";
+"ring_resumed" = "Memulai ulang ponsel, menutup BENG, atau mencabut izinnya tidak menghentikan alarm. Matikan dari layar ini.";
 "save" = "Simpan";
 "shape_circle" = "Lingkaran";
 "shape_diamond" = "Belah ketupat";

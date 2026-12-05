@@ -125,6 +125,7 @@
 "editor_question_count" = "문제 수";
 "editor_question_count_value" = "문제 수 · %ld";
 "editor_repeat_days" = "반복 요일";
+"editor_saved_missing_permissions" = "알람을 설정했지만 권한이 부족합니다. 홈 화면의 경고를 확인하세요.";
 "editor_select_all" = "모두 선택";
 "editor_sound" = "알람음";
 "editor_step_goal" = "걸을 걸음 수";
@@ -171,6 +172,7 @@
 "memory_wrong" = "순서가 틀렸어요. 처음부터 다시 하거나 순서를 다시 보세요.";
 "minutes_short" = "%ld분";
 "missing_permissions" = "필요한 권한";
+"missing_permissions_intro" = "이 권한들이 없으면 BENG이 제대로 작동할 수 없습니다. 하나씩 켜 주세요.";
 "my_alarms" = "내 알람";
 "next_alarm" = "다음 알람";
 "no_alarm_planned" = "예정된 알람 없음";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "잠금 화면에서 허용";
 "permission_notifications" = "리마인더, 기상 확인, 타이머, 취침 알림에는 알림 권한이 필요합니다.";
 "permission_notifications_button" = "알림 허용";
+"permission_open_app_info" = "앱 정보 열기";
+"permission_overlay" = "BENG이 다른 앱 위에 표시되도록 허용하면 휴대폰을 사용하는 중에도 알람 화면이 바로 열립니다. 허용하지 않으면 그때는 알람이 알림으로만 표시됩니다. 목록이 열리면 BENG을 선택하고 권한을 켜세요.";
+"permission_overlay_button" = "다른 앱 위에 표시 허용";
+"permission_restricted_hint" = "아직 꺼져 있습니다. 스위치가 회색으로 표시되거나 휴대폰에서 제한된 설정이라고 나오면, 아래 버튼으로 BENG 앱 정보를 열고 오른쪽 위의 ⋮를 눌러 제한된 설정을 허용하세요. 그런 다음 이 권한을 다시 켜세요.";
+"permission_ringing_channel" = "‘%@’ 알림이 꺼져 있거나 무음으로 설정되어 있어 알람 화면이 저절로 열리지 않습니다.";
+"permission_still_off" = "아직 꺼져 있습니다. 켜기 전까지는 BENG이 제대로 작동할 수 없습니다. 버튼을 다시 눌러 허용해 주세요.";
 "premium_active_note" = "모든 프리미엄 미션과 기상 확인을 사용할 수 있습니다.";
 "premium_auto_renew" = "자동으로 갱신됩니다. Apple 계정 구독에서 언제든지 취소할 수 있습니다.";
 "premium_back_to_alarm" = "알람 설정으로 돌아가기";
@@ -278,7 +286,7 @@
 "reset" = "초기화";
 "restart" = "다시 시작";
 "resume" = "계속";
-"ring_resumed" = "휴대폰을 다시 시작해도 알람은 멈추지 않습니다. 이 화면에서 끄세요.";
+"ring_resumed" = "휴대폰을 다시 시작하거나 BENG을 종료하거나 권한을 꺼도 알람은 멈추지 않습니다. 이 화면에서 끄세요.";
 "save" = "저장";
 "shape_circle" = "원";
 "shape_diamond" = "마름모";

@@ -125,6 +125,7 @@
 "editor_question_count" = "Soru sayısı";
 "editor_question_count_value" = "Soru sayısı · %ld";
 "editor_repeat_days" = "Tekrar edilen günler";
+"editor_saved_missing_permissions" = "Alarm kuruldu ama izinler eksik. Ana ekrandaki uyarıya bak.";
 "editor_select_all" = "Hepsini seç";
 "editor_sound" = "Alarm sesi";
 "editor_step_goal" = "Atılacak adım";
@@ -171,6 +172,7 @@
 "memory_wrong" = "Yanlış sıra. Baştan dene veya diziyi yeniden göster.";
 "minutes_short" = "%ld dk";
 "missing_permissions" = "Eksik izinler";
+"missing_permissions_intro" = "Bunlar olmadan BENG tam çalışamaz. Her birini aç:";
 "my_alarms" = "Alarmlarım";
 "next_alarm" = "Sonraki alarm";
 "no_alarm_planned" = "Alarm planlanmadı";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "Kilit ekranı iznini aç";
 "permission_notifications" = "Hatırlatıcılar, uyanıklık kontrolü, sayaçlar ve yatma vakti için bildirim izni gerekir.";
 "permission_notifications_button" = "Bildirimlere izin ver";
+"permission_open_app_info" = "Uygulama bilgisini aç";
+"permission_overlay" = "Telefonu kullanırken de alarm ekranının hemen açılması için BENG'in diğer uygulamaların üzerinde görünmesine izin ver. İzin yoksa alarm o sırada yalnızca bildirim olarak görünür. Liste açılırsa BENG'i seç ve izni aç.";
+"permission_overlay_button" = "Üstte görünme iznini aç";
+"permission_restricted_hint" = "Hâlâ kapalı. Anahtar gri görünüyorsa ya da telefon bu ayarın kısıtlandığını söylüyorsa aşağıdaki düğmeyle BENG'in uygulama bilgisi sayfasını aç, sağ üstteki ⋮ simgesine dokun ve kısıtlanmış ayarlara izin ver. Sonra bu izni yeniden aç.";
+"permission_ringing_channel" = "“%@” bildirimi kapatılmış ya da sessize alınmış. Bu yüzden alarm ekranı kendiliğinden açılamıyor.";
+"permission_still_off" = "Hâlâ kapalı. Bu izin açılmadan BENG tam çalışamaz. Düğmeye yeniden dokun ve izni aç.";
 "premium_active_note" = "Tüm Premium görevler ve uyanıklık kontrolü kullanımına açık.";
 "premium_auto_renew" = "Otomatik yenilenir. Apple Hesabı aboneliklerinden istediğin zaman iptal edebilirsin.";
 "premium_back_to_alarm" = "Alarm ayarına dön";
@@ -278,7 +286,7 @@
 "reset" = "Sıfırla";
 "restart" = "Yeniden başlat";
 "resume" = "Devam et";
-"ring_resumed" = "Telefonu yeniden başlatmak alarmı durdurmaz. Alarmı bu ekrandan kapat.";
+"ring_resumed" = "Telefonu yeniden başlatmak, BENG'i kapatmak ya da izinlerini kaldırmak alarmı durdurmaz. Alarmı bu ekrandan kapat.";
 "save" = "Kaydet";
 "shape_circle" = "Daire";
 "shape_diamond" = "Elmas";

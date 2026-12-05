@@ -12,6 +12,9 @@ struct AlarmsView: View {
     @State private var editing: EditorTarget?
     @State private var deleting: Alarm?
     @State private var notificationsAllowed = true
+    /// Permissions the user was just sent to Settings for, and the ones still off when they came back.
+    @State private var permissionsAsked: Set<PermissionsCard.Step> = []
+    @State private var permissionsStillOff: Set<PermissionsCard.Step> = []
 
     var body: some View {
         let _ = app.revision
@@ -19,9 +22,9 @@ struct AlarmsView: View {
         VStack(alignment: .leading, spacing: 10) {
             if let ring = app.ring { ringingCard(ring) }
             WakeConfirmations()
+            PermissionsCard(notificationsAllowed: notificationsAllowed, asked: $permissionsAsked, stillOff: permissionsStillOff)
             nextAlarmCard()
             Button(L.s("add_alarm")) { editing = EditorTarget(id: "new", alarm: nil) }.bengStyle()
-            PermissionsCard(notificationsAllowed: notificationsAllowed)
             Text(L.s("my_alarms")).sectionTitle()
             if alarms.isEmpty {
                 Text(L.s("no_alarms")).foregroundStyle(Color.muted).card()
@@ -39,6 +42,9 @@ struct AlarmsView: View {
         }
         .task(id: app.revision) {
             notificationsAllowed = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus != .denied
+            // Back from Settings: a permission the user went there for and left off is called out on the card.
+            permissionsStillOff.formUnion(permissionsAsked)
+            permissionsAsked = []
         }
     }
 
@@ -229,8 +235,13 @@ struct WakeConfirmations: View {
 }
 
 /// Alarm and notification permissions that are missing, with a way to fix each.
+/// BENG cannot do its job without them, so this is the first card on the screen and it is hard to miss.
 struct PermissionsCard: View {
+    enum Step { case alarms, notifications }
+
     var notificationsAllowed: Bool
+    @Binding var asked: Set<Step>
+    var stillOff: Set<Step>
     @EnvironmentObject private var app: AppModel
 
     var body: some View {
@@ -238,7 +249,8 @@ struct PermissionsCard: View {
         let alarmState = AlarmManager.shared.authorizationState
         if alarmState != .authorized || !notificationsAllowed {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.s("missing_permissions")).font(.headline).foregroundStyle(.white)
+                Text(L.s("missing_permissions")).font(.headline).foregroundStyle(Color.gold).accessibilityAddTraits(.isHeader)
+                Text(L.s("missing_permissions_intro")).font(.subheadline).foregroundStyle(.white)
                 if alarmState == .notDetermined {
                     Text(L.s("permission_exact_alarm")).font(.footnote).foregroundStyle(Color.muted)
                     Button(L.s("permission_exact_alarm_button")) {
@@ -249,15 +261,27 @@ struct PermissionsCard: View {
                     }.bengStyle(.secondary)
                 } else if alarmState == .denied {
                     Text(L.s("ios_alarms_denied")).font(.footnote).foregroundStyle(Color.muted)
-                    Button(L.s("ios_open_settings")) { openSettings() }.bengStyle(.secondary)
+                    Button(L.s("ios_open_settings")) { fix(.alarms) }.bengStyle(.secondary)
+                    if stillOff.contains(.alarms) { stillOffNote }
                 }
                 if !notificationsAllowed {
                     Text(L.s("permission_notifications")).font(.footnote).foregroundStyle(Color.muted)
-                    Button(L.s("permission_notifications_button")) { openSettings() }.bengStyle(.secondary)
+                    Button(L.s("permission_notifications_button")) { fix(.notifications) }.bengStyle(.secondary)
+                    if stillOff.contains(.notifications) { stillOffNote }
                 }
             }
-            .card()
+            .card([Color(argb: 0xDD3A3046), Color(argb: 0xD14A2B3D)], stroke: Color(argb: 0xCCFFD98C))
         }
+    }
+
+    private var stillOffNote: some View {
+        Text(L.s("permission_still_off")).font(.footnote).foregroundStyle(Color.gold)
+    }
+
+    /// Both are switched on in the app's page in Settings; remembers which one the user went there for.
+    private func fix(_ step: Step) {
+        asked.insert(step)
+        openSettings()
     }
 }
 

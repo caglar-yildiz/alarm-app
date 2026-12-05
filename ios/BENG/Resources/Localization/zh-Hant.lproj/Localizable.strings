@@ -125,6 +125,7 @@
 "editor_question_count" = "題數";
 "editor_question_count_value" = "題數 · %ld";
 "editor_repeat_days" = "重複日";
+"editor_saved_missing_permissions" = "鬧鐘已設定，但缺少權限。請查看主畫面上的警告。";
 "editor_select_all" = "全選";
 "editor_sound" = "鬧鐘鈴聲";
 "editor_step_goal" = "要走的步數";
@@ -171,6 +172,7 @@
 "memory_wrong" = "順序錯誤。請從頭再來，或重新顯示序列。";
 "minutes_short" = "%ld 分";
 "missing_permissions" = "缺少的權限";
+"missing_permissions_intro" = "缺少這些權限，BENG 無法完整運作。請逐一開啟：";
 "my_alarms" = "我的鬧鐘";
 "next_alarm" = "下一個鬧鐘";
 "no_alarm_planned" = "尚未排定鬧鐘";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "允許在鎖定畫面顯示";
 "permission_notifications" = "提醒事項、起床確認、計時器和就寢提醒需要通知權限。";
 "permission_notifications_button" = "允許通知";
+"permission_open_app_info" = "開啟應用程式資訊";
+"permission_overlay" = "允許 BENG 顯示在其他應用程式上層，這樣即使正在使用手機，鬧鐘畫面也會立即開啟。否則此時鬧鐘只會以通知顯示。如果出現清單，請選擇 BENG 並開啟權限。";
+"permission_overlay_button" = "允許顯示在其他應用程式上層";
+"permission_restricted_hint" = "仍然是關閉的。如果開關呈灰色，或手機顯示此設定受到限制，請用下方按鈕開啟 BENG 的應用程式資訊，點一下右上角的 ⋮，並允許受限制的設定。接著再重新開啟這項權限。";
+"permission_ringing_channel" = "「%@」通知已關閉或設為靜音，因此鬧鐘畫面無法自動開啟。";
+"permission_still_off" = "仍然是關閉的。開啟之前，BENG 無法完整運作。請再點一次按鈕並允許。";
 "premium_active_note" = "你可以使用所有進階版任務與起床確認。";
 "premium_auto_renew" = "自動續訂。可隨時在 Apple 帳號的訂閱項目中取消。";
 "premium_back_to_alarm" = "返回鬧鐘設定";
@@ -278,7 +286,7 @@
 "reset" = "重設";
 "restart" = "重新開始";
 "resume" = "繼續";
-"ring_resumed" = "重新啟動手機無法停止鬧鐘，請在這個畫面關閉。";
+"ring_resumed" = "重新啟動手機、關閉 BENG 或移除權限都無法停止鬧鐘，請在這個畫面關閉。";
 "save" = "儲存";
 "shape_circle" = "圓形";
 "shape_diamond" = "菱形";

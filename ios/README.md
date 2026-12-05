@@ -108,6 +108,10 @@ iOS, uygulamanın arka planda kendi ekranını açmasına veya sesi kilitlemesin
   veya **tatil modu** varken o alarm, istisnadan sonraki iki haftayı da kapsayan tek tek alarmlara çevrilir.
 - Ses seviyesini kilitleme (Android'deki %60 alt sınır) iOS'ta mümkün değildir; AlarmKit sistem alarm sesini kullanır.
 - Pil/üretici ayarları kartı iOS'ta gereksizdir; yerine **AlarmKit izni** ve **bildirim izni** kartı vardır.
+  İzinlerden biri eksikse bu kart Alarmlar ekranının en üstünde altın kenarlıkla durur ve "bunlar olmadan
+  BENG tam çalışamaz" der. Kullanıcı Ayarlar'a gidip izni açmadan dönerse kart "hâlâ kapalı" diye uyarır.
+  İzin eksikken alarm kaydedilince de neyin kapalı olduğunu söyleyen, Ayarlar'ı açan bir uyarı çıkar
+  (AlarmKit izni yoksa alarm hiç kurulmaz; Android'deki "üstte görünme" izninin iOS'ta karşılığı yoktur).
 
 ## Özellikler (Android ile aynı)
 

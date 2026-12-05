@@ -125,6 +125,7 @@
 "editor_question_count" = "Anzahl Fragen";
 "editor_question_count_value" = "Anzahl Fragen · %ld";
 "editor_repeat_days" = "Wiederholungstage";
+"editor_saved_missing_permissions" = "Wecker gestellt, aber es fehlen Berechtigungen. Sieh dir den Hinweis auf dem Startbildschirm an.";
 "editor_select_all" = "Alle auswählen";
 "editor_sound" = "Weckton";
 "editor_step_goal" = "Zu gehende Schritte";
@@ -171,6 +172,7 @@
 "memory_wrong" = "Falsche Reihenfolge. Fang von vorn an oder zeig die Folge erneut.";
 "minutes_short" = "%ld Min.";
 "missing_permissions" = "Fehlende Berechtigungen";
+"missing_permissions_intro" = "Ohne diese Berechtigungen kann BENG nicht richtig funktionieren. Schalte jede davon ein:";
 "my_alarms" = "Meine Wecker";
 "next_alarm" = "Nächster Wecker";
 "no_alarm_planned" = "Kein Wecker geplant";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "Auf Sperrbildschirm erlauben";
 "permission_notifications" = "Mitteilungen werden für Erinnerungen, Wach-Check, Timer und die Schlafenszeit gebraucht.";
 "permission_notifications_button" = "Benachrichtigungen erlauben";
+"permission_open_app_info" = "App-Info öffnen";
+"permission_overlay" = "Erlaube BENG, über anderen Apps zu erscheinen, damit sich der Weckerbildschirm sofort öffnet, auch wenn du dein Handy gerade benutzt. Sonst erscheint der Wecker dann nur als Benachrichtigung. Falls eine Liste erscheint, wähle BENG und schalte die Berechtigung ein.";
+"permission_overlay_button" = "Über anderen Apps erlauben";
+"permission_restricted_hint" = "Noch ausgeschaltet. Wenn der Schalter ausgegraut ist oder dein Handy meldet, dass die Einstellung eingeschränkt ist: Öffne mit der Schaltfläche unten die App-Info von BENG, tippe oben rechts auf ⋮ und erlaube eingeschränkte Einstellungen. Schalte danach diese Berechtigung erneut ein.";
+"permission_ringing_channel" = "Die Benachrichtigung „%@“ ist ausgeschaltet oder stummgeschaltet. Deshalb kann sich der Weckerbildschirm nicht von selbst öffnen.";
+"permission_still_off" = "Noch ausgeschaltet. Solange das so ist, kann BENG nicht richtig funktionieren. Tippe noch einmal auf die Schaltfläche und erlaube es.";
 "premium_active_note" = "Alle Premium-Aufgaben und der Wachcheck stehen dir zur Verfügung.";
 "premium_auto_renew" = "Verlängert sich automatisch. Jederzeit in den Abos deines Apple Accounts kündbar.";
 "premium_back_to_alarm" = "Zurück zu den Weckereinstellungen";
@@ -278,7 +286,7 @@
 "reset" = "Zurücksetzen";
 "restart" = "Neu starten";
 "resume" = "Fortsetzen";
-"ring_resumed" = "Ein Neustart des Handys stoppt den Wecker nicht. Schalte ihn auf diesem Bildschirm aus.";
+"ring_resumed" = "Ein Neustart des Handys, das Schließen von BENG oder das Entziehen seiner Berechtigungen stoppt den Wecker nicht. Schalte ihn auf diesem Bildschirm aus.";
 "save" = "Speichern";
 "shape_circle" = "Kreis";
 "shape_diamond" = "Raute";

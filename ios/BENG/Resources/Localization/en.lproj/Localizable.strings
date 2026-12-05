@@ -126,6 +126,7 @@
 "editor_question_count" = "Number of questions";
 "editor_question_count_value" = "Number of questions · %ld";
 "editor_repeat_days" = "Repeat days";
+"editor_saved_missing_permissions" = "Alarm set, but permissions are missing. Check the warning on the home screen.";
 "editor_select_all" = "Select all";
 "editor_sound" = "Alarm sound";
 "editor_step_goal" = "Steps to walk";
@@ -172,6 +173,7 @@
 "memory_wrong" = "Wrong order. Start over or show the sequence again.";
 "minutes_short" = "%ld min";
 "missing_permissions" = "Missing permissions";
+"missing_permissions_intro" = "BENG can’t work fully without these. Turn each one on:";
 "my_alarms" = "My alarms";
 "next_alarm" = "Next alarm";
 "no_alarm_planned" = "No alarm scheduled";
@@ -189,6 +191,12 @@
 "permission_full_screen_button" = "Allow on lock screen";
 "permission_notifications" = "Notifications are needed for reminders, wake check, timers and the bedtime reminder.";
 "permission_notifications_button" = "Allow notifications";
+"permission_open_app_info" = "Open app info";
+"permission_overlay" = "Let BENG appear on top of other apps, so the alarm screen opens right away even while you’re using your phone. Otherwise the alarm only shows as a notification then. If a list opens, pick BENG and turn it on.";
+"permission_overlay_button" = "Allow on top of other apps";
+"permission_restricted_hint" = "Still off. If the switch is greyed out or your phone says the setting is restricted, open BENG’s app info with the button below, tap ⋮ at the top right and choose “Allow restricted settings”. Then turn this permission on again.";
+"permission_ringing_channel" = "The “%@” notification is turned off or silenced, so the alarm screen can’t open by itself.";
+"permission_still_off" = "Still off. BENG can’t work fully until it’s on. Tap the button again and allow it.";
 "premium_active_note" = "All Premium missions and wake check are available to you.";
 "premium_auto_renew" = "Renews automatically. Cancel anytime in your Apple Account subscriptions.";
 "premium_back_to_alarm" = "Back to alarm settings";
@@ -279,7 +287,7 @@
 "reset" = "Reset";
 "restart" = "Restart";
 "resume" = "Resume";
-"ring_resumed" = "Restarting the phone doesn’t stop the alarm. Turn it off from this screen.";
+"ring_resumed" = "Restarting the phone, closing BENG or turning off its permissions doesn’t stop the alarm. Turn it off from this screen.";
 "save" = "Save";
 "shape_circle" = "Circle";
 "shape_diamond" = "Diamond";
