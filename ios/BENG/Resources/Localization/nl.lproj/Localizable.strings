@@ -125,6 +125,7 @@
 "editor_question_count" = "Aantal vragen";
 "editor_question_count_value" = "Aantal vragen · %ld";
 "editor_repeat_days" = "Herhaaldagen";
+"editor_saved_missing_permissions" = "Wekker gezet, maar er ontbreken toestemmingen. Bekijk de waarschuwing op het startscherm.";
 "editor_select_all" = "Alles selecteren";
 "editor_sound" = "Wektoon";
 "editor_step_goal" = "Te lopen stappen";
@@ -171,6 +172,7 @@
 "memory_wrong" = "Verkeerde volgorde. Begin opnieuw of toon de reeks nog eens.";
 "minutes_short" = "%ld min";
 "missing_permissions" = "Ontbrekende toestemmingen";
+"missing_permissions_intro" = "Zonder deze toestemmingen kan BENG niet volledig werken. Zet ze allemaal aan:";
 "my_alarms" = "Mijn wekkers";
 "next_alarm" = "Volgende wekker";
 "no_alarm_planned" = "Geen wekker gepland";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "Toestaan op vergrendelscherm";
 "permission_notifications" = "Meldingen zijn nodig voor herinneringen, wekcontrole, timers en bedtijd.";
 "permission_notifications_button" = "Meldingen toestaan";
+"permission_open_app_info" = "App-info openen";
+"permission_overlay" = "Sta BENG toe om boven andere apps te verschijnen, zodat het wekkerscherm meteen opent, ook terwijl je je telefoon gebruikt. Anders verschijnt de wekker dan alleen als melding. Als er een lijst opent, kies BENG en zet de toestemming aan.";
+"permission_overlay_button" = "Toestaan boven andere apps";
+"permission_restricted_hint" = "Nog steeds uit. Als de schakelaar grijs is of je telefoon meldt dat de instelling beperkt is, open dan met de knop hieronder de app-info van BENG, tik rechtsboven op ⋮ en sta beperkte instellingen toe. Zet daarna deze toestemming opnieuw aan.";
+"permission_ringing_channel" = "De melding ‘%@’ staat uit of op stil, waardoor het wekkerscherm niet vanzelf kan openen.";
+"permission_still_off" = "Nog steeds uit. BENG kan niet volledig werken tot dit aanstaat. Tik opnieuw op de knop en sta het toe.";
 "premium_active_note" = "Alle Premium-opdrachten en de wakkercheck zijn voor je beschikbaar.";
 "premium_auto_renew" = "Wordt automatisch verlengd. Altijd op te zeggen via de abonnementen van je Apple Account.";
 "premium_back_to_alarm" = "Terug naar wekkerinstellingen";
@@ -278,7 +286,7 @@
 "reset" = "Resetten";
 "restart" = "Opnieuw starten";
 "resume" = "Hervatten";
-"ring_resumed" = "Je telefoon herstarten stopt de wekker niet. Zet hem uit via dit scherm.";
+"ring_resumed" = "Je telefoon herstarten, BENG sluiten of de toestemmingen intrekken stopt de wekker niet. Zet hem uit via dit scherm.";
 "save" = "Opslaan";
 "shape_circle" = "Cirkel";
 "shape_diamond" = "Ruit";

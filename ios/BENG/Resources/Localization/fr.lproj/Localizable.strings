@@ -125,6 +125,7 @@
 "editor_question_count" = "Nombre de questions";
 "editor_question_count_value" = "Nombre de questions · %ld";
 "editor_repeat_days" = "Jours de répétition";
+"editor_saved_missing_permissions" = "Alarme réglée, mais il manque des autorisations. Regarde l’avertissement sur l’écran d’accueil.";
 "editor_select_all" = "Tout sélectionner";
 "editor_sound" = "Sonnerie";
 "editor_step_goal" = "Pas à faire";
@@ -171,6 +172,7 @@
 "memory_wrong" = "Mauvais ordre. Recommence ou affiche à nouveau la séquence.";
 "minutes_short" = "%ld min";
 "missing_permissions" = "Autorisations manquantes";
+"missing_permissions_intro" = "Sans ces autorisations, BENG ne peut pas fonctionner pleinement. Active chacune d’elles :";
 "my_alarms" = "Mes alarmes";
 "next_alarm" = "Prochaine alarme";
 "no_alarm_planned" = "Aucune alarme programmée";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "Autoriser sur l’écran verrouillé";
 "permission_notifications" = "Les notifications sont nécessaires pour les rappels, le contrôle de réveil, les minuteurs et le coucher.";
 "permission_notifications_button" = "Autoriser les notifications";
+"permission_open_app_info" = "Ouvrir les infos de l’appli";
+"permission_overlay" = "Autorise BENG à s’afficher par-dessus les autres applis pour que l’écran de l’alarme s’ouvre tout de suite, même quand tu utilises ton téléphone. Sinon, l’alarme n’apparaît alors que sous forme de notification. Si une liste s’ouvre, choisis BENG et active l’autorisation.";
+"permission_overlay_button" = "Autoriser par-dessus les autres applis";
+"permission_restricted_hint" = "Toujours désactivée. Si l’interrupteur est grisé ou si ton téléphone indique que le paramètre est restreint, ouvre les infos de l’appli BENG avec le bouton ci-dessous, touche ⋮ en haut à droite et autorise les paramètres restreints. Réactive ensuite cette autorisation.";
+"permission_ringing_channel" = "La notification « %@ » est désactivée ou en mode silencieux : l’écran de l’alarme ne peut donc pas s’ouvrir tout seul.";
+"permission_still_off" = "Toujours désactivée. BENG ne peut pas fonctionner pleinement tant qu’elle n’est pas activée. Touche de nouveau le bouton et autorise-la.";
 "premium_active_note" = "Toutes les missions Premium et le contrôle de réveil sont disponibles.";
 "premium_auto_renew" = "Renouvellement automatique. Résiliable à tout moment dans les abonnements de ton compte Apple.";
 "premium_back_to_alarm" = "Retour aux réglages de l’alarme";
@@ -278,7 +286,7 @@
 "reset" = "Réinitialiser";
 "restart" = "Relancer";
 "resume" = "Reprendre";
-"ring_resumed" = "Redémarrer le téléphone n’arrête pas l’alarme. Arrête-la depuis cet écran.";
+"ring_resumed" = "Redémarrer le téléphone, fermer BENG ou lui retirer ses autorisations n’arrête pas l’alarme. Arrête-la depuis cet écran.";
 "save" = "Enregistrer";
 "shape_circle" = "Cercle";
 "shape_diamond" = "Losange";

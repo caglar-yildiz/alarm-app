@@ -1,6 +1,8 @@
 import SwiftUI
 import AVFoundation
 import CoreMotion
+import AlarmKit
+import UserNotifications
 
 struct AlarmEditorView: View {
     let original: Alarm?
@@ -16,6 +18,8 @@ struct AlarmEditorView: View {
     @State private var message: String?
     @State private var confirmDelete = false
     @State private var preview: RingSource?
+    /// Set after saving while a permission is missing: what is off, shown before the editor closes.
+    @State private var permissionWarning: String?
 
     enum EditorSheet: String, Identifiable {
         case typeTime, date, typeDate, days, tone, task, difficulty, count, steps, qr
@@ -93,6 +97,15 @@ struct AlarmEditorView: View {
                 dismiss()
             }
             Button(L.s("cancel"), role: .cancel) {}
+        }
+        .alert(L.s("missing_permissions"), isPresented: Binding(get: { permissionWarning != nil }, set: { if !$0 { permissionWarning = nil } })) {
+            Button(L.s("ios_open_settings")) {
+                dismiss()
+                openSettings()
+            }
+            Button(L.s("close"), role: .cancel) { dismiss() }
+        } message: {
+            Text(permissionWarning ?? "")
         }
         .onDisappear { AlarmAudio.shared.stop() }
     }
@@ -234,7 +247,22 @@ struct AlarmEditorView: View {
         }
         AlarmStore.save(alarm)
         Scheduler.request()
-        dismiss()
+        Task {
+            // Without the alarm permission nothing is scheduled, so say it now rather than let the alarm silently not ring.
+            if AlarmManager.shared.authorizationState == .notDetermined {
+                _ = try? await AlarmManager.shared.requestAuthorization()
+                Scheduler.request()
+            }
+            let notifications = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            var missing: [String] = []
+            if AlarmManager.shared.authorizationState != .authorized { missing.append(L.s("ios_alarms_denied")) }
+            if notifications == .denied { missing.append(L.s("permission_notifications")) }
+            if missing.isEmpty {
+                dismiss()
+            } else {
+                permissionWarning = missing.joined(separator: "\n\n")
+            }
+        }
     }
 }
 

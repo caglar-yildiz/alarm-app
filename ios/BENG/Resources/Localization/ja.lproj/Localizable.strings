@@ -125,6 +125,7 @@
 "editor_question_count" = "問題数";
 "editor_question_count_value" = "問題数 · %ld";
 "editor_repeat_days" = "繰り返す曜日";
+"editor_saved_missing_permissions" = "アラームを設定しましたが、権限が不足しています。ホーム画面の警告を確認してください。";
 "editor_select_all" = "すべて選択";
 "editor_sound" = "アラーム音";
 "editor_step_goal" = "歩く歩数";
@@ -171,6 +172,7 @@
 "memory_wrong" = "順番が違います。最初からやり直すか、もう一度表示してください。";
 "minutes_short" = "%ld分";
 "missing_permissions" = "不足している権限";
+"missing_permissions_intro" = "これらの権限がないと、BENG は十分に動作できません。それぞれオンにしてください。";
 "my_alarms" = "マイアラーム";
 "next_alarm" = "次のアラーム";
 "no_alarm_planned" = "予定されたアラームはありません";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "ロック画面での表示を許可";
 "permission_notifications" = "リマインダー、起床チェック、タイマー、就寝リマインダーには通知が必要です。";
 "permission_notifications_button" = "通知を許可";
+"permission_open_app_info" = "アプリ情報を開く";
+"permission_overlay" = "BENG を他のアプリの上に重ねて表示できるようにすると、スマホの使用中でもアラーム画面がすぐに開きます。許可しない場合、使用中はアラームが通知としてのみ表示されます。一覧が開いたら BENG を選んでオンにしてください。";
+"permission_overlay_button" = "他のアプリの上への表示を許可";
+"permission_restricted_hint" = "まだオフです。スイッチがグレー表示になっている場合や、設定が制限されていると表示される場合は、下のボタンで BENG のアプリ情報を開き、右上の ⋮ をタップして制限付き設定を許可してください。そのあと、この権限をもう一度オンにしてください。";
+"permission_ringing_channel" = "「%@」の通知がオフまたはサイレントになっているため、アラーム画面が自動で開きません。";
+"permission_still_off" = "まだオフです。オンにするまで BENG は十分に動作できません。もう一度ボタンをタップして許可してください。";
 "premium_active_note" = "すべてのプレミアムミッションと起床チェックをご利用いただけます。";
 "premium_auto_renew" = "自動更新されます。Appleアカウントのサブスクリプションからいつでも解約できます。";
 "premium_back_to_alarm" = "アラーム設定に戻る";
@@ -278,7 +286,7 @@
 "reset" = "リセット";
 "restart" = "もう一度開始";
 "resume" = "再開";
-"ring_resumed" = "スマホを再起動してもアラームは止まりません。この画面で止めてください。";
+"ring_resumed" = "スマホを再起動しても、BENG を終了しても、権限をオフにしてもアラームは止まりません。この画面で止めてください。";
 "save" = "保存";
 "shape_circle" = "円";
 "shape_diamond" = "ひし形";

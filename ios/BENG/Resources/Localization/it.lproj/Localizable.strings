@@ -125,6 +125,7 @@
 "editor_question_count" = "Numero di domande";
 "editor_question_count_value" = "Numero di domande · %ld";
 "editor_repeat_days" = "Giorni di ripetizione";
+"editor_saved_missing_permissions" = "Sveglia impostata, ma mancano delle autorizzazioni. Controlla l’avviso nella schermata principale.";
 "editor_select_all" = "Seleziona tutto";
 "editor_sound" = "Suoneria";
 "editor_step_goal" = "Passi da fare";
@@ -171,6 +172,7 @@
 "memory_wrong" = "Ordine sbagliato. Ricomincia o mostra di nuovo la sequenza.";
 "minutes_short" = "%ld min";
 "missing_permissions" = "Autorizzazioni mancanti";
+"missing_permissions_intro" = "Senza queste autorizzazioni BENG non può funzionare del tutto. Attivale una per una:";
 "my_alarms" = "Le mie sveglie";
 "next_alarm" = "Prossima sveglia";
 "no_alarm_planned" = "Nessuna sveglia programmata";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "Consenti sulla schermata di blocco";
 "permission_notifications" = "Le notifiche servono per promemoria, controllo risveglio, timer e ora di dormire.";
 "permission_notifications_button" = "Consenti notifiche";
+"permission_open_app_info" = "Apri informazioni app";
+"permission_overlay" = "Consenti a BENG di apparire sopra le altre app, così la schermata della sveglia si apre subito anche mentre usi il telefono. Altrimenti in quel momento la sveglia compare solo come notifica. Se si apre un elenco, scegli BENG e attiva l’autorizzazione.";
+"permission_overlay_button" = "Consenti sopra le altre app";
+"permission_restricted_hint" = "Ancora disattivata. Se l’interruttore è grigio o il telefono dice che l’impostazione è soggetta a restrizioni, apri le informazioni sull’app BENG con il pulsante qui sotto, tocca ⋮ in alto a destra e consenti le impostazioni con restrizioni. Poi riattiva questa autorizzazione.";
+"permission_ringing_channel" = "La notifica «%@» è disattivata o silenziata, quindi la schermata della sveglia non può aprirsi da sola.";
+"permission_still_off" = "Ancora disattivata. BENG non può funzionare del tutto finché non la attivi. Tocca di nuovo il pulsante e consentila.";
 "premium_active_note" = "Hai a disposizione tutte le missioni Premium e il controllo risveglio.";
 "premium_auto_renew" = "Si rinnova automaticamente. Puoi annullare in qualsiasi momento negli abbonamenti dell'Account Apple.";
 "premium_back_to_alarm" = "Torna alle impostazioni della sveglia";
@@ -278,7 +286,7 @@
 "reset" = "Azzera";
 "restart" = "Riavvia";
 "resume" = "Riprendi";
-"ring_resumed" = "Riavviare il telefono non ferma la sveglia. Spegnila da questa schermata.";
+"ring_resumed" = "Riavviare il telefono, chiudere BENG o togliergli le autorizzazioni non ferma la sveglia. Spegnila da questa schermata.";
 "save" = "Salva";
 "shape_circle" = "Cerchio";
 "shape_diamond" = "Rombo";

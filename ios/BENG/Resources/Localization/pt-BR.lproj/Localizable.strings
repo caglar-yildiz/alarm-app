@@ -125,6 +125,7 @@
 "editor_question_count" = "Número de perguntas";
 "editor_question_count_value" = "Número de perguntas · %ld";
 "editor_repeat_days" = "Dias de repetição";
+"editor_saved_missing_permissions" = "Alarme definido, mas faltam permissões. Veja o aviso na tela inicial.";
 "editor_select_all" = "Selecionar tudo";
 "editor_sound" = "Som do alarme";
 "editor_step_goal" = "Passos para andar";
@@ -171,6 +172,7 @@
 "memory_wrong" = "Ordem errada. Recomece ou mostre a sequência de novo.";
 "minutes_short" = "%ld min";
 "missing_permissions" = "Permissões pendentes";
+"missing_permissions_intro" = "Sem estas permissões, o BENG não consegue funcionar por completo. Ative cada uma:";
 "my_alarms" = "Meus alarmes";
 "next_alarm" = "Próximo alarme";
 "no_alarm_planned" = "Nenhum alarme programado";
@@ -188,6 +190,12 @@
 "permission_full_screen_button" = "Permitir na tela de bloqueio";
 "permission_notifications" = "As notificações são necessárias para lembretes, verificação de despertar, timers e hora de dormir.";
 "permission_notifications_button" = "Permitir notificações";
+"permission_open_app_info" = "Abrir informações do app";
+"permission_overlay" = "Permita que o BENG apareça sobre outros apps para que a tela do alarme abra na hora, mesmo enquanto você usa o celular. Sem isso, nesse momento o alarme aparece só como notificação. Se abrir uma lista, escolha o BENG e ative a permissão.";
+"permission_overlay_button" = "Permitir sobre outros apps";
+"permission_restricted_hint" = "Ainda desativada. Se a chave estiver cinza ou o celular disser que a configuração é restrita, abra as informações do app BENG com o botão abaixo, toque em ⋮ no canto superior direito e permita as configurações restritas. Depois, ative esta permissão de novo.";
+"permission_ringing_channel" = "A notificação “%@” está desativada ou silenciada, então a tela do alarme não consegue abrir sozinha.";
+"permission_still_off" = "Ainda desativada. O BENG não consegue funcionar por completo até você ativá-la. Toque no botão de novo e permita.";
 "premium_active_note" = "Todas as missões Premium e a verificação de despertar estão disponíveis para você.";
 "premium_auto_renew" = "Renova automaticamente. Cancele quando quiser nas assinaturas da sua Conta Apple.";
 "premium_back_to_alarm" = "Voltar às configurações do alarme";
@@ -278,7 +286,7 @@
 "reset" = "Zerar";
 "restart" = "Reiniciar";
 "resume" = "Continuar";
-"ring_resumed" = "Reiniciar o celular não para o alarme. Desligue-o por esta tela.";
+"ring_resumed" = "Reiniciar o celular, fechar o BENG ou remover as permissões dele não para o alarme. Desligue-o por esta tela.";
 "save" = "Salvar";
 "shape_circle" = "Círculo";
 "shape_diamond" = "Losango";
