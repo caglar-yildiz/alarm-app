@@ -437,11 +437,19 @@ class MainActivity : ReminderScreen() {
     private var stopwatchTile: TextView? = null
     private var toolsVisible = false
     private val wake by lazy { WakeCheck(this) }
+    /** The permission the user was just sent to Settings for. */
+    private var askedStep: RingAccess.Step? = null
+    /** Permissions that were still off when the user came back; the warning card explains what to do next. */
+    private val stuckSteps = mutableSetOf<RingAccess.Step>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tab = Tab.entries.firstOrNull { it.name == savedInstanceState?.getString("tab") } ?: Tab.ALARMS
         tool = Tool.entries.firstOrNull { it.name == savedInstanceState?.getString("tool") }
+        askedStep = RingAccess.Step.entries.firstOrNull { it.name == savedInstanceState?.getString("askedStep") }
+        savedInstanceState?.getStringArrayList("stuckSteps")?.forEach { name ->
+            RingAccess.Step.entries.firstOrNull { it.name == name }?.let(stuckSteps::add)
+        }
         if (savedInstanceState == null) applyNavigationIntent(intent)
     }
 
@@ -474,6 +482,8 @@ class MainActivity : ReminderScreen() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("tab", tab.name)
         outState.putString("tool", tool?.name)
+        outState.putString("askedStep", askedStep?.name)
+        outState.putStringArrayList("stuckSteps", ArrayList(stuckSteps.map { it.name }))
         super.onSaveInstanceState(outState)
     }
 
@@ -1168,6 +1178,11 @@ class MainActivity : ReminderScreen() {
         super.onResume()
         alarms.syncAll()
         Reminders(this).syncAll()
+        // Back from Settings with the permission still off: the warning card then says what to do next.
+        val missing = RingAccess(this).missing()
+        askedStep?.takeIf { it in missing }?.let(stuckSteps::add)
+        askedStep = null
+        stuckSteps.retainAll(missing.toSet())
         render()
         refreshPremium()
         when {
@@ -1223,10 +1238,11 @@ class MainActivity : ReminderScreen() {
             Tab.ALARMS -> Unit
         }
         showWakeConfirmations()
+        // First on the screen: with one of these off, the alarms below cannot do their job.
+        showMissingPermissions()
         val all = alarms.all().sortedBy { it.time }
         showNextAlarm(all)
         button(getString(R.string.add_alarm)) { openEditor(null) }
-        showMissingPermissions()
         if (all.isNotEmpty()) showReliability()
         label(getString(R.string.my_alarms), 22f, bold = true).apply {
             setPadding(0, dp(24), 0, dp(2))
@@ -1313,41 +1329,49 @@ class MainActivity : ReminderScreen() {
         row.contentDescription = text
     }
 
+    /**
+     * The warning for everything a ringing alarm needs and does not have. The app cannot turn these on itself,
+     * so it says what is missing, what that costs and where to go, and after a try that did not work, why.
+     */
     private fun showMissingPermissions() {
         val access = RingAccess(this)
-        val exactAlarmMissing = !alarms.canSchedule()
-        if (!exactAlarmMissing && access.complete) return
+        val missing = access.missing()
+        if (missing.isEmpty()) return
 
-        val permissions = card()
-        label(getString(R.string.missing_permissions), 18f, permissions, bold = true).apply { accessibilityHeading() }
-        if (exactAlarmMissing) {
-            label(getString(R.string.permission_exact_alarm), 14f, permissions, color = mutedColor)
-            button(getString(R.string.permission_exact_alarm_button), permissions, primary = false) {
-                openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+        val box = card().apply {
+            background = glass(0xDD3A3046.toInt(), 0xD14A2B3D.toInt(), 20).apply { setStroke(dp(1), 0xCCFFD98C.toInt()) }
+        }
+        label(getString(R.string.missing_permissions), 18f, box, bold = true, color = goldColor).accessibilityHeading()
+        label(getString(R.string.missing_permissions_intro), 14f, box)
+
+        fun step(step: RingAccess.Step, text: String, action: String, open: () -> Unit) {
+            if (step !in missing) return
+            label(text, 14f, box, color = mutedColor).setPadding(0, dp(10), 0, dp(2))
+            button(action, box, primary = false) {
+                askedStep = step
+                open()
+            }
+            if (step !in stuckSteps) return
+            // An app installed from a file gets the on-top switch greyed out; the way around it is well hidden.
+            val restricted = step == RingAccess.Step.OVERLAY && access.overlayMayBeRestricted
+            label(getString(if (restricted) R.string.permission_restricted_hint else R.string.permission_still_off),
+                14f, box, color = goldColor).accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            if (restricted) button(getString(R.string.permission_open_app_info), box, primary = false) {
+                askedStep = step
+                openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             }
         }
-        if (access.notificationsOff) {
-            label(getString(R.string.permission_notifications), 14f, permissions, color = mutedColor)
-            button(getString(R.string.permission_notifications_button), permissions, primary = false) { requestNotifications() }
-        } else if (access.channelQuiet) {
-            label(getString(R.string.permission_ringing_channel, getString(R.string.channel_ringing)), 14f,
-                permissions, color = mutedColor)
-            button(getString(R.string.notification_settings), permissions, primary = false) {
-                openSettings(access.channelSettings())
-            }
-        }
-        if (access.fullScreenOff) {
-            label(getString(R.string.permission_full_screen), 14f, permissions, color = mutedColor)
-            button(getString(R.string.permission_full_screen_button), permissions, primary = false) {
-                openSettings(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
-            }
-        }
-        if (access.overlayOff) {
-            label(getString(R.string.permission_overlay), 14f, permissions, color = mutedColor)
-            button(getString(R.string.permission_overlay_button), permissions, primary = false) {
-                openSettings(access.overlaySettings())
-            }
-        }
+        step(RingAccess.Step.EXACT_ALARM, getString(R.string.permission_exact_alarm),
+            getString(R.string.permission_exact_alarm_button)) { openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM) }
+        step(RingAccess.Step.NOTIFICATIONS, getString(R.string.permission_notifications),
+            getString(R.string.permission_notifications_button)) { requestNotifications() }
+        step(RingAccess.Step.RINGING_CHANNEL,
+            getString(R.string.permission_ringing_channel, getString(R.string.channel_ringing)),
+            getString(R.string.notification_settings)) { openSettings(access.channelSettings()) }
+        step(RingAccess.Step.FULL_SCREEN, getString(R.string.permission_full_screen),
+            getString(R.string.permission_full_screen_button)) { openSettings(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT) }
+        step(RingAccess.Step.OVERLAY, getString(R.string.permission_overlay),
+            getString(R.string.permission_overlay_button)) { openSettings(access.overlaySettings()) }
     }
 
     /** Battery and phone-maker settings that can silently stop alarms; hidden once the user has dealt with them. */

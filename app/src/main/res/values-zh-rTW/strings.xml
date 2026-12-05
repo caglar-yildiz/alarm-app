@@ -42,6 +42,11 @@
     <string name="permission_ringing_channel">「%s」通知已關閉或設為靜音，因此鬧鐘畫面無法自動開啟。</string>
     <string name="permission_overlay">允許 BENG 顯示在其他應用程式上層，這樣即使正在使用手機，鬧鐘畫面也會立即開啟。否則此時鬧鐘只會以通知顯示。如果出現清單，請選擇 BENG 並開啟權限。</string>
     <string name="permission_overlay_button">允許顯示在其他應用程式上層</string>
+    <string name="missing_permissions_intro">缺少這些權限，BENG 無法完整運作。請逐一開啟：</string>
+    <string name="permission_still_off">仍然是關閉的。開啟之前，BENG 無法完整運作。請再點一次按鈕並允許。</string>
+    <string name="permission_restricted_hint">仍然是關閉的。如果開關呈灰色，或手機顯示此設定受到限制，請用下方按鈕開啟 BENG 的應用程式資訊，點一下右上角的 ⋮，並允許受限制的設定。接著再重新開啟這項權限。</string>
+    <string name="permission_open_app_info">開啟應用程式資訊</string>
+    <string name="editor_saved_missing_permissions">鬧鐘已設定，但缺少權限。請查看主畫面上的警告。</string>
     <string name="channel_ringing">正在響的鬧鐘</string>
     <string name="notification_open_alarm">開啟鬧鐘</string>
     <string name="notification_ringing_text">開啟鬧鐘即可關閉或貪睡</string>

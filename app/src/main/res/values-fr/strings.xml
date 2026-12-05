@@ -42,6 +42,11 @@
     <string name="permission_ringing_channel">La notification « %s » est désactivée ou en mode silencieux : l’écran de l’alarme ne peut donc pas s’ouvrir tout seul.</string>
     <string name="permission_overlay">Autorise BENG à s’afficher par-dessus les autres applis pour que l’écran de l’alarme s’ouvre tout de suite, même quand tu utilises ton téléphone. Sinon, l’alarme n’apparaît alors que sous forme de notification. Si une liste s’ouvre, choisis BENG et active l’autorisation.</string>
     <string name="permission_overlay_button">Autoriser par-dessus les autres applis</string>
+    <string name="missing_permissions_intro">Sans ces autorisations, BENG ne peut pas fonctionner pleinement. Active chacune d’elles :</string>
+    <string name="permission_still_off">Toujours désactivée. BENG ne peut pas fonctionner pleinement tant qu’elle n’est pas activée. Touche de nouveau le bouton et autorise-la.</string>
+    <string name="permission_restricted_hint">Toujours désactivée. Si l’interrupteur est grisé ou si ton téléphone indique que le paramètre est restreint, ouvre les infos de l’appli BENG avec le bouton ci-dessous, touche ⋮ en haut à droite et autorise les paramètres restreints. Réactive ensuite cette autorisation.</string>
+    <string name="permission_open_app_info">Ouvrir les infos de l’appli</string>
+    <string name="editor_saved_missing_permissions">Alarme réglée, mais il manque des autorisations. Regarde l’avertissement sur l’écran d’accueil.</string>
     <string name="channel_ringing">Alarmes en cours</string>
     <string name="notification_open_alarm">Ouvrir l’alarme</string>
     <string name="notification_ringing_text">Ouvre l’alarme pour l’arrêter ou la répéter</string>

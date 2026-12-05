@@ -42,6 +42,11 @@
     <string name="permission_ringing_channel">Notifikasi “%s” dimatikan atau disenyapkan, sehingga layar alarm tidak bisa terbuka sendiri.</string>
     <string name="permission_overlay">Izinkan BENG tampil di atas aplikasi lain agar layar alarm langsung terbuka meski ponsel sedang kamu gunakan. Tanpa izin ini, alarm saat itu hanya muncul sebagai notifikasi. Jika muncul daftar, pilih BENG lalu aktifkan izinnya.</string>
     <string name="permission_overlay_button">Izinkan tampil di atas aplikasi lain</string>
+    <string name="missing_permissions_intro">Tanpa izin ini, BENG tidak bisa berfungsi sepenuhnya. Aktifkan satu per satu:</string>
+    <string name="permission_still_off">Masih nonaktif. BENG tidak bisa berfungsi sepenuhnya sebelum izin ini aktif. Ketuk tombolnya lagi dan izinkan.</string>
+    <string name="permission_restricted_hint">Masih nonaktif. Jika tombolnya berwarna abu-abu atau ponsel menyebut setelan ini dibatasi, buka info aplikasi BENG dengan tombol di bawah, ketuk ⋮ di kanan atas, lalu izinkan setelan terbatas. Setelah itu, aktifkan lagi izin ini.</string>
+    <string name="permission_open_app_info">Buka info aplikasi</string>
+    <string name="editor_saved_missing_permissions">Alarm disetel, tetapi ada izin yang belum diberikan. Periksa peringatan di layar utama.</string>
     <string name="channel_ringing">Alarm yang berbunyi</string>
     <string name="notification_open_alarm">Buka alarm</string>
     <string name="notification_ringing_text">Buka alarm untuk mematikan atau menundanya</string>

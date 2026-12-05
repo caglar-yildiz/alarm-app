@@ -43,6 +43,11 @@
     <string name="permission_ringing_channel">The “%s” notification is turned off or silenced, so the alarm screen can’t open by itself.</string>
     <string name="permission_overlay">Let BENG appear on top of other apps, so the alarm screen opens right away even while you’re using your phone. Otherwise the alarm only shows as a notification then. If a list opens, pick BENG and turn it on.</string>
     <string name="permission_overlay_button">Allow on top of other apps</string>
+    <string name="missing_permissions_intro">BENG can’t work fully without these. Turn each one on:</string>
+    <string name="permission_still_off">Still off. BENG can’t work fully until it’s on. Tap the button again and allow it.</string>
+    <string name="permission_restricted_hint">Still off. If the switch is greyed out or your phone says the setting is restricted, open BENG’s app info with the button below, tap ⋮ at the top right and choose “Allow restricted settings”. Then turn this permission on again.</string>
+    <string name="permission_open_app_info">Open app info</string>
+    <string name="editor_saved_missing_permissions">Alarm set, but permissions are missing. Check the warning on the home screen.</string>
     <string name="channel_ringing">Ringing alarms</string>
     <string name="notification_open_alarm">Open alarm</string>
     <string name="notification_ringing_text">Open the alarm to dismiss or snooze it</string>

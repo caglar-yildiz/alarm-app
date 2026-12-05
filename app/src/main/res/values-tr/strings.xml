@@ -42,6 +42,11 @@
     <string name="permission_ringing_channel">“%s” bildirimi kapatılmış ya da sessize alınmış. Bu yüzden alarm ekranı kendiliğinden açılamıyor.</string>
     <string name="permission_overlay">Telefonu kullanırken de alarm ekranının hemen açılması için BENG\'in diğer uygulamaların üzerinde görünmesine izin ver. İzin yoksa alarm o sırada yalnızca bildirim olarak görünür. Liste açılırsa BENG\'i seç ve izni aç.</string>
     <string name="permission_overlay_button">Üstte görünme iznini aç</string>
+    <string name="missing_permissions_intro">Bunlar olmadan BENG tam çalışamaz. Her birini aç:</string>
+    <string name="permission_still_off">Hâlâ kapalı. Bu izin açılmadan BENG tam çalışamaz. Düğmeye yeniden dokun ve izni aç.</string>
+    <string name="permission_restricted_hint">Hâlâ kapalı. Anahtar gri görünüyorsa ya da telefon bu ayarın kısıtlandığını söylüyorsa aşağıdaki düğmeyle BENG\'in uygulama bilgisi sayfasını aç, sağ üstteki ⋮ simgesine dokun ve kısıtlanmış ayarlara izin ver. Sonra bu izni yeniden aç.</string>
+    <string name="permission_open_app_info">Uygulama bilgisini aç</string>
+    <string name="editor_saved_missing_permissions">Alarm kuruldu ama izinler eksik. Ana ekrandaki uyarıya bak.</string>
     <string name="channel_ringing">Çalan alarmlar</string>
     <string name="notification_open_alarm">Alarmı aç</string>
     <string name="notification_ringing_text">Kapatmak veya ertelemek için alarmı aç</string>

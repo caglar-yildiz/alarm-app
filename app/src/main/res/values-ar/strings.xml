@@ -42,6 +42,11 @@
     <string name="permission_ringing_channel">إشعار «%s» متوقف أو مكتوم، لذلك لا يمكن لشاشة المنبّه أن تفتح تلقائيًا.</string>
     <string name="permission_overlay">اسمح لتطبيق BENG بالظهور فوق التطبيقات الأخرى لتفتح شاشة المنبّه فورًا حتى أثناء استخدامك للهاتف. بدون ذلك يظهر المنبّه حينها كإشعار فقط. إذا ظهرت قائمة، اختر BENG وفعّل الإذن.</string>
     <string name="permission_overlay_button">السماح بالظهور فوق التطبيقات</string>
+    <string name="missing_permissions_intro">لا يمكن لتطبيق BENG أن يعمل بشكل كامل بدون هذه الأذونات. فعّل كلًّا منها:</string>
+    <string name="permission_still_off">ما زال متوقفًا. لا يمكن لتطبيق BENG أن يعمل بشكل كامل قبل تفعيله. اضغط الزر مرة أخرى واسمح به.</string>
+    <string name="permission_restricted_hint">ما زال متوقفًا. إذا كان المفتاح باهتًا أو أخبرك الهاتف بأن الإعداد محظور، افتح معلومات تطبيق BENG بالزر أدناه، واضغط ⋮ في أعلى الشاشة واختر السماح بالإعدادات المحظورة. ثم فعّل هذا الإذن من جديد.</string>
+    <string name="permission_open_app_info">فتح معلومات التطبيق</string>
+    <string name="editor_saved_missing_permissions">تم ضبط المنبّه، لكن هناك أذونات مفقودة. راجع التنبيه في الشاشة الرئيسية.</string>
     <string name="channel_ringing">المنبّهات التي ترنّ</string>
     <string name="notification_open_alarm">فتح المنبّه</string>
     <string name="notification_ringing_text">افتح المنبّه لإيقافه أو تأجيله</string>

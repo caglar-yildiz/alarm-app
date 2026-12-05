@@ -42,6 +42,11 @@
     <string name="permission_ringing_channel">De melding ‘%s’ staat uit of op stil, waardoor het wekkerscherm niet vanzelf kan openen.</string>
     <string name="permission_overlay">Sta BENG toe om boven andere apps te verschijnen, zodat het wekkerscherm meteen opent, ook terwijl je je telefoon gebruikt. Anders verschijnt de wekker dan alleen als melding. Als er een lijst opent, kies BENG en zet de toestemming aan.</string>
     <string name="permission_overlay_button">Toestaan boven andere apps</string>
+    <string name="missing_permissions_intro">Zonder deze toestemmingen kan BENG niet volledig werken. Zet ze allemaal aan:</string>
+    <string name="permission_still_off">Nog steeds uit. BENG kan niet volledig werken tot dit aanstaat. Tik opnieuw op de knop en sta het toe.</string>
+    <string name="permission_restricted_hint">Nog steeds uit. Als de schakelaar grijs is of je telefoon meldt dat de instelling beperkt is, open dan met de knop hieronder de app-info van BENG, tik rechtsboven op ⋮ en sta beperkte instellingen toe. Zet daarna deze toestemming opnieuw aan.</string>
+    <string name="permission_open_app_info">App-info openen</string>
+    <string name="editor_saved_missing_permissions">Wekker gezet, maar er ontbreken toestemmingen. Bekijk de waarschuwing op het startscherm.</string>
     <string name="channel_ringing">Afgaande wekkers</string>
     <string name="notification_open_alarm">Wekker openen</string>
     <string name="notification_ringing_text">Open de wekker om hem uit te zetten of te laten sluimeren</string>
