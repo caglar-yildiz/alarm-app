@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">ไม่มีการปลุกที่ตั้งไว้</string>
     <string name="alarm_permission_needed">ต้องการสิทธิ์การปลุก</string>
     <string name="alarm_ringing">นาฬิกาปลุกกำลังดัง</string>
-    <string name="ring_resumed">การรีสตาร์ทโทรศัพท์ไม่ได้หยุดนาฬิกาปลุก ปิดได้จากหน้าจอนี้</string>
+    <string name="ring_resumed">การรีสตาร์ทโทรศัพท์ ปิด BENG หรือปิดสิทธิ์ของแอปไม่ได้หยุดนาฬิกาปลุก ปิดได้จากหน้าจอนี้</string>
     <string name="open_ringing_alarm">เปิดการปลุกที่กำลังดัง</string>
     <string name="alarm_switch_description">การปลุกเวลา %s</string>
     <string name="alarm_date_passed">วันที่ปลุกผ่านไปแล้ว</string>
@@ -39,6 +39,14 @@
     <string name="permission_notifications_button">อนุญาตการแจ้งเตือน</string>
     <string name="permission_full_screen">ต้องใช้สิทธิ์แบบเต็มหน้าจอเพื่อแสดงการปลุกบนหน้าจอล็อก</string>
     <string name="permission_full_screen_button">อนุญาตบนหน้าจอล็อก</string>
+    <string name="permission_ringing_channel">การแจ้งเตือน “%s” ถูกปิดหรือตั้งเป็นแบบเงียบ หน้าจอปลุกจึงเปิดขึ้นเองไม่ได้</string>
+    <string name="permission_overlay">อนุญาตให้ BENG แสดงทับแอปอื่น เพื่อให้หน้าจอปลุกเปิดขึ้นทันทีแม้ขณะที่คุณกำลังใช้โทรศัพท์ หากไม่อนุญาต ตอนนั้นการปลุกจะแสดงเป็นการแจ้งเตือนเท่านั้น หากมีรายการเปิดขึ้น ให้เลือก BENG แล้วเปิดสิทธิ์</string>
+    <string name="permission_overlay_button">อนุญาตให้แสดงทับแอปอื่น</string>
+    <string name="missing_permissions_intro">หากไม่มีสิทธิ์เหล่านี้ BENG จะทำงานได้ไม่เต็มที่ โปรดเปิดทีละรายการ</string>
+    <string name="permission_still_off">ยังปิดอยู่ BENG จะทำงานได้ไม่เต็มที่จนกว่าจะเปิด แตะปุ่มอีกครั้งแล้วอนุญาต</string>
+    <string name="permission_restricted_hint">ยังปิดอยู่ หากสวิตช์เป็นสีเทาหรือโทรศัพท์แจ้งว่าการตั้งค่านี้ถูกจำกัด ให้เปิดข้อมูลแอปของ BENG ด้วยปุ่มด้านล่าง แตะ ⋮ ที่มุมขวาบน แล้วอนุญาตการตั้งค่าที่จำกัด จากนั้นเปิดสิทธิ์นี้อีกครั้ง</string>
+    <string name="permission_open_app_info">เปิดข้อมูลแอป</string>
+    <string name="editor_saved_missing_permissions">ตั้งนาฬิกาปลุกแล้ว แต่ยังขาดสิทธิ์ ดูคำเตือนในหน้าหลัก</string>
     <string name="channel_ringing">การปลุกที่กำลังดัง</string>
     <string name="notification_open_alarm">เปิดการปลุก</string>
     <string name="notification_ringing_text">เปิดการปลุกเพื่อปิดหรือเลื่อนปลุก</string>

@@ -85,6 +85,9 @@ If Play rejects a price as below its minimum for a country, use that country's m
 ### Permission declarations Play will probably ask for
 - **Exact alarms** (`SCHEDULE_EXACT_ALARM`): core function = alarm clock
 - **Full-screen intent** (`USE_FULL_SCREEN_INTENT`): declare "Alarm clock"
+- **Display over other apps** (`SYSTEM_ALERT_WINDOW`): opens the alarm screen while the phone is in use, where Android
+  shows a full-screen notification only as a banner. Optional; the user turns it on in the system list. No Play
+  declaration form. It can't be granted on Android Go phones, where the app doesn't ask for it
 - **Foreground service, media playback** (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`): `RingService` plays the alarm sound.
   Play asks for a short video of the alarm ringing
 - **Camera**: QR-code dismiss mission (no declaration form, but the privacy policy should mention it)

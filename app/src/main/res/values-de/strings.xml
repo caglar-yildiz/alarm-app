@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">Kein Wecker geplant</string>
     <string name="alarm_permission_needed">Wecker-Berechtigung erforderlich</string>
     <string name="alarm_ringing">Wecker klingelt</string>
-    <string name="ring_resumed">Ein Neustart des Handys stoppt den Wecker nicht. Schalte ihn auf diesem Bildschirm aus.</string>
+    <string name="ring_resumed">Ein Neustart des Handys, das Schließen von BENG oder das Entziehen seiner Berechtigungen stoppt den Wecker nicht. Schalte ihn auf diesem Bildschirm aus.</string>
     <string name="open_ringing_alarm">Klingelnden Wecker öffnen</string>
     <string name="alarm_switch_description">Wecker %s</string>
     <string name="alarm_date_passed">Das Weckdatum ist vorbei</string>
@@ -39,6 +39,14 @@
     <string name="permission_notifications_button">Benachrichtigungen erlauben</string>
     <string name="permission_full_screen">Damit der Wecker auf dem Sperrbildschirm erscheint, ist die Vollbild-Berechtigung nötig.</string>
     <string name="permission_full_screen_button">Auf Sperrbildschirm erlauben</string>
+    <string name="permission_ringing_channel">Die Benachrichtigung „%s“ ist ausgeschaltet oder stummgeschaltet. Deshalb kann sich der Weckerbildschirm nicht von selbst öffnen.</string>
+    <string name="permission_overlay">Erlaube BENG, über anderen Apps zu erscheinen, damit sich der Weckerbildschirm sofort öffnet, auch wenn du dein Handy gerade benutzt. Sonst erscheint der Wecker dann nur als Benachrichtigung. Falls eine Liste erscheint, wähle BENG und schalte die Berechtigung ein.</string>
+    <string name="permission_overlay_button">Über anderen Apps erlauben</string>
+    <string name="missing_permissions_intro">Ohne diese Berechtigungen kann BENG nicht richtig funktionieren. Schalte jede davon ein:</string>
+    <string name="permission_still_off">Noch ausgeschaltet. Solange das so ist, kann BENG nicht richtig funktionieren. Tippe noch einmal auf die Schaltfläche und erlaube es.</string>
+    <string name="permission_restricted_hint">Noch ausgeschaltet. Wenn der Schalter ausgegraut ist oder dein Handy meldet, dass die Einstellung eingeschränkt ist: Öffne mit der Schaltfläche unten die App-Info von BENG, tippe oben rechts auf ⋮ und erlaube eingeschränkte Einstellungen. Schalte danach diese Berechtigung erneut ein.</string>
+    <string name="permission_open_app_info">App-Info öffnen</string>
+    <string name="editor_saved_missing_permissions">Wecker gestellt, aber es fehlen Berechtigungen. Sieh dir den Hinweis auf dem Startbildschirm an.</string>
     <string name="channel_ringing">Klingelnde Wecker</string>
     <string name="notification_open_alarm">Wecker öffnen</string>
     <string name="notification_ringing_text">Öffne den Wecker, um ihn zu beenden oder zu schlummern</string>

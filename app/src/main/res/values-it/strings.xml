@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">Nessuna sveglia programmata</string>
     <string name="alarm_permission_needed">Serve l’autorizzazione sveglie</string>
     <string name="alarm_ringing">La sveglia sta suonando</string>
-    <string name="ring_resumed">Riavviare il telefono non ferma la sveglia. Spegnila da questa schermata.</string>
+    <string name="ring_resumed">Riavviare il telefono, chiudere BENG o togliergli le autorizzazioni non ferma la sveglia. Spegnila da questa schermata.</string>
     <string name="open_ringing_alarm">Apri la sveglia che suona</string>
     <string name="alarm_switch_description">Sveglia delle %s</string>
     <string name="alarm_date_passed">La data della sveglia è passata</string>
@@ -39,6 +39,14 @@
     <string name="permission_notifications_button">Consenti notifiche</string>
     <string name="permission_full_screen">Serve l’autorizzazione a schermo intero per mostrare la sveglia sulla schermata di blocco.</string>
     <string name="permission_full_screen_button">Consenti sulla schermata di blocco</string>
+    <string name="permission_ringing_channel">La notifica «%s» è disattivata o silenziata, quindi la schermata della sveglia non può aprirsi da sola.</string>
+    <string name="permission_overlay">Consenti a BENG di apparire sopra le altre app, così la schermata della sveglia si apre subito anche mentre usi il telefono. Altrimenti in quel momento la sveglia compare solo come notifica. Se si apre un elenco, scegli BENG e attiva l’autorizzazione.</string>
+    <string name="permission_overlay_button">Consenti sopra le altre app</string>
+    <string name="missing_permissions_intro">Senza queste autorizzazioni BENG non può funzionare del tutto. Attivale una per una:</string>
+    <string name="permission_still_off">Ancora disattivata. BENG non può funzionare del tutto finché non la attivi. Tocca di nuovo il pulsante e consentila.</string>
+    <string name="permission_restricted_hint">Ancora disattivata. Se l’interruttore è grigio o il telefono dice che l’impostazione è soggetta a restrizioni, apri le informazioni sull’app BENG con il pulsante qui sotto, tocca ⋮ in alto a destra e consenti le impostazioni con restrizioni. Poi riattiva questa autorizzazione.</string>
+    <string name="permission_open_app_info">Apri informazioni app</string>
+    <string name="editor_saved_missing_permissions">Sveglia impostata, ma mancano delle autorizzazioni. Controlla l’avviso nella schermata principale.</string>
     <string name="channel_ringing">Sveglie che suonano</string>
     <string name="notification_open_alarm">Apri sveglia</string>
     <string name="notification_ringing_text">Apri la sveglia per spegnerla o posticiparla</string>

@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">Nenhum alarme programado</string>
     <string name="alarm_permission_needed">Permissão de alarme necessária</string>
     <string name="alarm_ringing">Alarme tocando</string>
-    <string name="ring_resumed">Reiniciar o celular não para o alarme. Desligue-o por esta tela.</string>
+    <string name="ring_resumed">Reiniciar o celular, fechar o BENG ou remover as permissões dele não para o alarme. Desligue-o por esta tela.</string>
     <string name="open_ringing_alarm">Abrir alarme tocando</string>
     <string name="alarm_switch_description">Alarme das %s</string>
     <string name="alarm_date_passed">A data do alarme já passou</string>
@@ -39,6 +39,14 @@
     <string name="permission_notifications_button">Permitir notificações</string>
     <string name="permission_full_screen">A permissão de tela cheia é necessária para mostrar o alarme na tela de bloqueio.</string>
     <string name="permission_full_screen_button">Permitir na tela de bloqueio</string>
+    <string name="permission_ringing_channel">A notificação “%s” está desativada ou silenciada, então a tela do alarme não consegue abrir sozinha.</string>
+    <string name="permission_overlay">Permita que o BENG apareça sobre outros apps para que a tela do alarme abra na hora, mesmo enquanto você usa o celular. Sem isso, nesse momento o alarme aparece só como notificação. Se abrir uma lista, escolha o BENG e ative a permissão.</string>
+    <string name="permission_overlay_button">Permitir sobre outros apps</string>
+    <string name="missing_permissions_intro">Sem estas permissões, o BENG não consegue funcionar por completo. Ative cada uma:</string>
+    <string name="permission_still_off">Ainda desativada. O BENG não consegue funcionar por completo até você ativá-la. Toque no botão de novo e permita.</string>
+    <string name="permission_restricted_hint">Ainda desativada. Se a chave estiver cinza ou o celular disser que a configuração é restrita, abra as informações do app BENG com o botão abaixo, toque em ⋮ no canto superior direito e permita as configurações restritas. Depois, ative esta permissão de novo.</string>
+    <string name="permission_open_app_info">Abrir informações do app</string>
+    <string name="editor_saved_missing_permissions">Alarme definido, mas faltam permissões. Veja o aviso na tela inicial.</string>
     <string name="channel_ringing">Alarmes tocando</string>
     <string name="notification_open_alarm">Abrir alarme</string>
     <string name="notification_ringing_text">Abra o alarme para desligar ou adiar</string>

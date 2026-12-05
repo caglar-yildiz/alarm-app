@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -238,6 +239,42 @@ internal class Alarms(private val context: Context) {
         runCatching { context.startForegroundService(alarm.ringIntent(context).putExtra(RingService.EXTRA_RESUMED, true)) }
     }
 
+    /**
+     * While an alarm rings, [RingService] keeps moving this a little further into the future, so it only goes
+     * off when the app was stopped in the middle of a ring: a permission taken away in Settings, "Stop" in the
+     * list of running apps, a crash. The ring then starts again, as it does after a restart of the phone.
+     */
+    fun armRingWatchdog() {
+        if (!canSchedule()) return
+        try {
+            manager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                SystemClock.elapsedRealtime() + WATCHDOG_DELAY, watchdog())
+        } catch (_: SecurityException) {
+            // Exact alarm access was revoked in between; opening the app still brings the ring back.
+        }
+    }
+
+    fun cancelRingWatchdog() = manager.cancel(watchdog())
+
+    private fun watchdog() = PendingIntent.getBroadcast(context, 0,
+        Intent(context, AlarmReceiver::class.java).setAction(WATCHDOG),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /**
+     * Rings again whatever was cut off in the middle of a ring. Call it only when Android lets the app start
+     * the ring service: from an exact alarm that just went off, or while the app is on screen.
+     * Returns whether a ring was started.
+     */
+    fun resumeInterrupted(): Boolean {
+        val ids = RingRecord(context).interrupted()
+        if (ids.isEmpty()) return false
+        return all().filter { it.id in ids }.map { alarm ->
+            runCatching {
+                context.startForegroundService(alarm.ringIntent(context).putExtra(RingService.EXTRA_RESUMED, true))
+            }.isSuccess
+        }.any { it }
+    }
+
     private fun operation(id: String, snooze: Boolean, at: Long = 0): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             action = if (snooze) SNOOZE else FIRE
@@ -273,7 +310,10 @@ internal class Alarms(private val context: Context) {
         const val FIRE = "com.caglaryildiz.alarm.FIRE"
         const val SNOOZE = "com.caglaryildiz.alarm.SNOOZE"
         const val RESUME = "com.caglaryildiz.alarm.RESUME_RING"
+        const val WATCHDOG = "com.caglaryildiz.alarm.RING_WATCHDOG"
         private const val RESUME_DELAY = 3_000L
+        /** Longer than a few of the service's own steps, so a short stall does not set it off. */
+        private const val WATCHDOG_DELAY = 30_000L
     }
 }
 
@@ -293,6 +333,10 @@ class AlarmReceiver : BroadcastReceiver() {
                 // Re-check: the alarm may have been dismissed in a ring that started before this fired.
                 if (id !in RingRecord(context).interrupted()) return
                 context.startForegroundService(alarm.ringIntent(context).putExtra(RingService.EXTRA_RESUMED, true))
+            }
+            Alarms.WATCHDOG -> {
+                // Still ringing in this process: the service was only late moving the watchdog on.
+                if (RingService.active != null) alarms.armRingWatchdog() else alarms.resumeInterrupted()
             }
             Intent.ACTION_LOCKED_BOOT_COMPLETED, Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,

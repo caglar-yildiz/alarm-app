@@ -47,8 +47,8 @@ class RingService : Service() {
         advance()
     }
     /**
-     * While an alarm rings and its screen is not showing, keeps bringing the screen back. Android does not let
-     * a background app open an activity on an unlocked phone, so the alarm notification is also posted again:
+     * While an alarm rings and its screen is not showing, keeps bringing the screen back. Opening it directly
+     * works only when Android allows it (see [openScreen]), so the alarm notification is also posted again:
      * on a locked or dark screen its full-screen intent opens the alarm, otherwise it pops up as a heads-up.
      */
     private val reclaim = object : Runnable {
@@ -59,6 +59,14 @@ class RingService : Service() {
             handler.postDelayed(this, RECLAIM_INTERVAL)
         }
     }
+    /** Keeps the watchdog from going off while this service is alive; see [Alarms.armRingWatchdog]. */
+    private val watchdog = object : Runnable {
+        override fun run() {
+            alarms.armRingWatchdog()
+            handler.postDelayed(this, WATCHDOG_INTERVAL)
+        }
+    }
+    private val alarms by lazy { Alarms(this) }
     private val audio by lazy { getSystemService(AudioManager::class.java) }
     private var originalAlarmVolume = -1
     private var lockedAlarmVolume = -1
@@ -83,7 +91,7 @@ class RingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            DISMISS, SNOOZE, RESTORE_NOTIFICATION, SCREEN_LEFT -> {
+            DISMISS, SNOOZE, RESTORE_NOTIFICATION, SCREEN_LEFT, SCREEN_SHOWN -> {
                 val ring = active
                 if (ring == null) {
                     stopSelfResult(startId)
@@ -95,7 +103,9 @@ class RingService : Service() {
                     handler.postDelayed(reclaim, RECLAIM_DELAY)
                     return START_NOT_STICKY
                 }
-                if (intent.action == RESTORE_NOTIFICATION) {
+                // Restore: the user swiped the notification away, so it comes back. Shown: the alarm screen is up,
+                // the full-screen part has done its job, and without it the banner stops covering that screen.
+                if (intent.action == RESTORE_NOTIFICATION || intent.action == SCREEN_SHOWN) {
                     getSystemService(NotificationManager::class.java)
                         .notify(NOTIFICATION_ID, alarmNotification(ring, fullScreen = false))
                     return START_NOT_STICKY
@@ -173,20 +183,33 @@ class RingService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        handler.removeCallbacks(watchdog)
+        watchdog.run()
         lockAlarmVolume()
         play(ring.tone, ring.crescendo)
         handler.postDelayed(timeout, 10 * 60_000L)
         notifyScreen()
+        // The notification alone is only a banner on a phone that is in use, and nothing at all once the user
+        // has turned notifications off.
+        if (!screenVisible) openScreen()
     }
 
     private fun saveRecord() = RingRecord(this).update(listOfNotNull(active?.id) + queue.map { it.id })
 
-    private fun reopenScreen(ring: Ring) {
-        // Allowed only in some cases (e.g. right after leaving the screen); Android silently ignores it otherwise.
+    /**
+     * Opens the alarm screen without going through the notification. Android lets a background app do this only
+     * when the user allowed it to appear on top of other apps, or when the app is on screen anyway (or was a
+     * moment ago). Otherwise the call is silently ignored and the notification is the only way in.
+     */
+    private fun openScreen() {
         runCatching {
             startActivity(Intent(this, RingActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         }
+    }
+
+    private fun reopenScreen(ring: Ring) {
+        openScreen()
         getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, alarmNotification(ring, fullScreen = true, alert = true))
     }
@@ -326,6 +349,8 @@ class RingService : Service() {
         } else {
             active = null
             saveRecord()
+            handler.removeCallbacks(watchdog)
+            alarms.cancelRingWatchdog()
             unlockAlarmVolume()
             notifyScreen()
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -338,6 +363,8 @@ class RingService : Service() {
     override fun onDestroy() {
         handler.removeCallbacks(timeout)
         handler.removeCallbacks(reclaim)
+        // Destroyed while an alarm still rings: the watchdog stays set and rings it again shortly.
+        handler.removeCallbacks(watchdog)
         stopCrescendo()
         player?.release()
         unlockAlarmVolume()
@@ -349,8 +376,9 @@ class RingService : Service() {
     }
 
     companion object {
-        private const val CHANNEL = "ringing"
+        internal const val CHANNEL = "ringing"
         private const val NOTIFICATION_ID = 1
+        private const val WATCHDOG_INTERVAL = 10_000L
         private const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
         private const val EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"
         private const val VOLUME_GUARD_INTERVAL = 400L
@@ -362,6 +390,7 @@ class RingService : Service() {
         /** Whether the real (not preview) ring screen is on screen; set by [RingActivity]. */
         internal var screenVisible = false
         internal const val SCREEN_LEFT = "com.caglaryildiz.alarm.RING_SCREEN_LEFT"
+        internal const val SCREEN_SHOWN = "com.caglaryildiz.alarm.RING_SCREEN_SHOWN"
         internal const val EXTRA_RESUMED = "resumed"
         internal const val EXTRA_RETRY = "retry"
         internal const val DISMISS = "com.caglaryildiz.alarm.DISMISS"

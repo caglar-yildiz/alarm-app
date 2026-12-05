@@ -23,7 +23,7 @@
     <string name="no_alarm_planned">예정된 알람 없음</string>
     <string name="alarm_permission_needed">알람 권한이 필요합니다</string>
     <string name="alarm_ringing">알람이 울리는 중</string>
-    <string name="ring_resumed">휴대폰을 다시 시작해도 알람은 멈추지 않습니다. 이 화면에서 끄세요.</string>
+    <string name="ring_resumed">휴대폰을 다시 시작하거나 BENG을 종료하거나 권한을 꺼도 알람은 멈추지 않습니다. 이 화면에서 끄세요.</string>
     <string name="open_ringing_alarm">울리는 알람 열기</string>
     <string name="alarm_switch_description">%s 알람</string>
     <string name="alarm_date_passed">알람 날짜가 지났습니다</string>
@@ -39,6 +39,14 @@
     <string name="permission_notifications_button">알림 허용</string>
     <string name="permission_full_screen">잠금 화면에 알람을 표시하려면 전체 화면 권한이 필요합니다.</string>
     <string name="permission_full_screen_button">잠금 화면에서 허용</string>
+    <string name="permission_ringing_channel">‘%s’ 알림이 꺼져 있거나 무음으로 설정되어 있어 알람 화면이 저절로 열리지 않습니다.</string>
+    <string name="permission_overlay">BENG이 다른 앱 위에 표시되도록 허용하면 휴대폰을 사용하는 중에도 알람 화면이 바로 열립니다. 허용하지 않으면 그때는 알람이 알림으로만 표시됩니다. 목록이 열리면 BENG을 선택하고 권한을 켜세요.</string>
+    <string name="permission_overlay_button">다른 앱 위에 표시 허용</string>
+    <string name="missing_permissions_intro">이 권한들이 없으면 BENG이 제대로 작동할 수 없습니다. 하나씩 켜 주세요.</string>
+    <string name="permission_still_off">아직 꺼져 있습니다. 켜기 전까지는 BENG이 제대로 작동할 수 없습니다. 버튼을 다시 눌러 허용해 주세요.</string>
+    <string name="permission_restricted_hint">아직 꺼져 있습니다. 스위치가 회색으로 표시되거나 휴대폰에서 제한된 설정이라고 나오면, 아래 버튼으로 BENG 앱 정보를 열고 오른쪽 위의 ⋮를 눌러 제한된 설정을 허용하세요. 그런 다음 이 권한을 다시 켜세요.</string>
+    <string name="permission_open_app_info">앱 정보 열기</string>
+    <string name="editor_saved_missing_permissions">알람을 설정했지만 권한이 부족합니다. 홈 화면의 경고를 확인하세요.</string>
     <string name="channel_ringing">울리는 알람</string>
     <string name="notification_open_alarm">알람 열기</string>
     <string name="notification_ringing_text">알람을 열어 끄거나 다시 알림을 설정하세요</string>

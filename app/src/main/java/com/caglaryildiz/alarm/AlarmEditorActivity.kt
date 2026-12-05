@@ -565,6 +565,10 @@ class AlarmEditorActivity : AlarmScreen() {
             return
         }
         alarms.save(updated)
+        // From here on the user counts on this alarm, so say it when the phone will not let it work fully.
+        if (RingAccess(this).missing().isNotEmpty()) {
+            Toast.makeText(this, getString(R.string.editor_saved_missing_permissions), Toast.LENGTH_LONG).show()
+        }
         finish()
     }
 

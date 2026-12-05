@@ -8,7 +8,14 @@ Alarm düzenleyicisinde alarm adı, saat, tek seferlik tarih veya haftalık tekr
 
 Alarm çalarken alarm ses seviyesi kısılamaz veya kapatılamaz: ses tuşları alarm ekranında yok sayılır, başka bir yoldan kısılırsa ses geri yükseltilir. Ses, en az azami seviyenin %60'ında çalar; alarm bittiğinde kullanıcının önceki ses seviyesi geri gelir.
 
-Alarm ekranından kaçılamaz: alarm çalarken ana ekrana, Ayarlar'a geçilir ya da ekran kapatılırsa `RingService` alarm ekranını her 5 saniyede bir geri getirir (kilitli veya kapalı ekranda tam ekran bildirimle açılır, açık telefonda Android arka plandan ekran açmaya izin vermediği için üstten bildirim olarak çıkar). Telefon yeniden başlatılır veya uygulama güncellenirse çalan alarm (`RingRecord`) birkaç saniye sonra yeniden çalar; ilk çalmadan 30 dakika sonra bu artık yapılmaz.
+Alarm ekranı iki yoldan açılır (`RingService`, `RingAccess`):
+
+- **Tam ekran bildirim:** kilitli veya kapalı ekranda alarm ekranını açar. Telefon kullanılırken Android bunu yalnızca üstten bir bildirim şeridi olarak gösterir.
+- **Doğrudan açma:** kullanıcı “diğer uygulamaların üzerinde göster” iznini (`SYSTEM_ALERT_WINDOW`) verdiyse alarm ekranı, telefon kullanılırken ve bildirimler kapalıyken de hemen açılır. Android arka plandaki bir uygulamanın ekran açmasına başka türlü izin vermez.
+
+Bunlardan biri eksikse uygulama kullanıcıyı kendisi uyarır (`RingAccess.missing`): ana ekranın en üstünde altın çerçeveli **Eksik izinler** kartı “Bunlar olmadan BENG tam çalışamaz” der ve eksik olan her izin için ne işe yaradığını ve açma düğmesini gösterir: kesin alarm, bildirim, “Çalan alarmlar” bildirim kanalı (kapatılmış ya da sessize alınmış), tam ekran ve üstte görünme. Kullanıcı düğmeye basıp Ayarlar'dan izin açılmadan dönerse kart o iznin altında “Hâlâ kapalı” uyarısını ve sıradaki adımı yazar. Uygulama mağazadan değil APK dosyasından kurulduysa Android 15 ve sonrası üstte görünme anahtarını “kısıtlanmış ayar” diye engeller; bu durumda kart uygulama bilgisi sayfasındaki ⋮ menüsünü tarif eder ve o sayfayı açan düğmeyi gösterir. İzinler eksikken alarm kaydedilirse düzenleyici de kısa bir uyarı gösterir.
+
+Alarm ekranından kaçılamaz: alarm çalarken ana ekrana, Ayarlar'a geçilir ya da ekran kapatılırsa `RingService` alarm ekranını her 5 saniyede bir geri getirir. Alarm çalarken uygulama açılırsa doğrudan alarm ekranı gelir. Telefon yeniden başlatılır veya uygulama güncellenirse çalan alarm (`RingRecord`) birkaç saniye sonra yeniden çalar. Uygulama alarm çalarken durdurulursa (Ayarlar'dan ya da bildirime uzun basarak bir izin kaldırıldı, çalışan uygulamalar listesinden durduruldu, çöktü) bekçi alarmı (`Alarms.armRingWatchdog`) yaklaşık 30 saniye içinde alarmı yeniden çaldırır; kesin alarm izni de kaldırıldıysa uygulama açıldığı anda yeniden çalar. İlk çalmadan 30 dakika sonra bunlar artık yapılmaz. Zorla durdurma (Ayarlar > Zorla durdur) Android'de bütün alarmları sildiği için geri getirilemez.
 
 ## Özellikler
 
@@ -95,19 +102,22 @@ büyüktür. İstersen "version_name" kutusuna Play'de görünecek sürüm adın
 
 ## Telefonda deneme
 
-1. Uygulamayı aç. Ekranda görünüyorsa **Alarm iznini aç**, **Alarm bildirimlerini aç** ve **Kilit ekranında alarmı göster** adımlarını tamamla.
+1. Uygulamayı aç. **Eksik izinler** kartında görünen adımları tamamla: **Alarm iznini aç**, **Bildirimlere izin ver**, **Kilit ekranı iznini aç** ve **Üstte görünme iznini aç**. Bir izin açılamazsa (örneğin APK dosyasından kurulan sürümde üstte görünme anahtarı gri kalırsa) uygulamaya dön: kart neyin eksik kaldığını ve sıradaki adımı kendisi söyler.
 2. Bir dakika sonrasına, matematik sorusu açık tek seferlik alarm kur. Ekranı kilitle. Sesi ve alarm ekranını kontrol et.
 3. Yanlış cevabın alarmı durdurmadığını, doğru cevabın sesi durdurduğunu ve tek seferlik alarmın devre dışı kaldığını kontrol et.
 4. Alarmı yeniden kur ve ertele. Alarmın beş dakika sonra tekrar çaldığını ve bu ikinci çalmayı kapatabildiğini kontrol et.
 5. Bugünün gününü seçerek tekrar eden alarm kur. Çaldıktan sonra açık kaldığını doğrula. Ardından alarm kurup telefonu yeniden başlat. Önce ekran kilidini açmadan, sonra pil tasarrufu açıkken dene.
 6. İki alarmı aynı saate kur. İlkini kapattığında ikincisinin ekrana geldiğini kontrol et.
 
-Alarm, etkileşim olmazsa 10 dakika sonra susar. Tam ekran izni kapalıysa ve bildirimler açıksa, alarm ekranını bildirimden açabilirsin. Samsung cihazda kilit ekranı ve yeniden başlatma senaryoları fiziksel cihazda doğrulanmalıdır.
+7. Ekran açık ve kilitsizken (ana ekranda ya da başka bir uygulamada) bir alarm çaldır. Üstte görünme izni açıkken alarm ekranı kendiliğinden açılmalı; izin kapalıyken yalnızca üstten bildirim gelir.
+8. Alarm çalarken bildirime uzun basıp bildirimleri kapat. Alarm susarsa yaklaşık 30 saniye içinde yeniden çalmalı, BENG açıldığında doğrudan alarm ekranı gelmeli ve alarm kapatıldıktan sonra ana ekranda **Eksik izinler** kartı görünmeli.
+
+Alarm, etkileşim olmazsa 10 dakika sonra susar. Tam ekran izni kapalıysa ve bildirimler açıksa, alarm ekranını bildirimden açabilirsin. Samsung cihazda kilit ekranı ve yeniden başlatma senaryoları fiziksel cihazda doğrulanmalıdır. Xiaomi (MIUI/HyperOS) cihazlarda arka planda ekran açmak ve kilit ekranında göstermek için üreticinin kendi izinleri de vardır; bunlar fiziksel cihazda ayrıca doğrulanmalıdır.
 
 ### Çalan alarma yeniden erişim
 
 - Ekran açıkken bir alarm çaldır. Bildirimi tek başına kaydırırsan, Android kaldırmaya izin verdiğinde bildirimin geri gelmesini bekle. Bildirimdeki **Alarmı aç** düğmesini kullan.
-- Bildirime erişemiyorsan BENG'i aç. Ana ekranın en üstündeki **Çalan alarmı aç** düğmesiyle mevcut göreve dön.
+- Bildirime erişemiyorsan BENG'i aç. Alarm ekranı kendiliğinden gelir.
 - Alarmı kapatınca bildirimin kaybolduğunu ve yeniden görünmediğini kontrol et.
 
 ## Premium ve uyanıklık kontrolü
