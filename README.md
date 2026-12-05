@@ -102,7 +102,7 @@ büyüktür. İstersen "version_name" kutusuna Play'de görünecek sürüm adın
 
 ## Telefonda deneme
 
-1. Uygulamayı aç. **Eksik izinler** kartında görünen adımları tamamla: **Alarm iznini aç**, **Bildirimlere izin ver**, **Kilit ekranı iznini aç** ve **Üstte görünme iznini aç**.
+1. Uygulamayı aç. **Eksik izinler** kartında görünen adımları tamamla: **Alarm iznini aç**, **Bildirimlere izin ver**, **Kilit ekranı iznini aç** ve **Üstte görünme iznini aç**. Üstte görünme izni Samsung'da **Üstte görün** listesinde açılır. Uygulama Play'den değil de APK dosyasından kurulduysa Android 15 ve sonrası bu anahtarı “kısıtlanmış ayar” diye engeller: önce anahtarı açmayı dene, engellendikten sonra **Ayarlar > Uygulamalar > BENG > ⋮ > Kısıtlı ayarlara izin ver** yolunu izle ve anahtarı yeniden aç. Play'den kurulan sürümde bu adım yoktur.
 2. Bir dakika sonrasına, matematik sorusu açık tek seferlik alarm kur. Ekranı kilitle. Sesi ve alarm ekranını kontrol et.
 3. Yanlış cevabın alarmı durdurmadığını, doğru cevabın sesi durdurduğunu ve tek seferlik alarmın devre dışı kaldığını kontrol et.
 4. Alarmı yeniden kur ve ertele. Alarmın beş dakika sonra tekrar çaldığını ve bu ikinci çalmayı kapatabildiğini kontrol et.
