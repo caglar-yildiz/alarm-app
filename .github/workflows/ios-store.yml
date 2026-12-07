@@ -1,0 +1,39 @@
+name: iOS App Store page
+
+# Writes BENG's App Store page from app-store/: categories, content rights, age rating, and in 14
+# languages the name, subtitle, description, keywords, promotional text, support and privacy URLs,
+# plus the App Review contact and notes (ios/scripts/store.py). Safe to run again after editing the
+# texts. Uses the app-store-signing environment, like iOS TestFlight testers.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  store:
+    name: Fill in the App Store page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: app-store-signing
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_CONTACT_NAME: ${{ secrets.ASC_CONTACT_NAME }}
+      ASC_CONTACT_EMAIL: ${{ secrets.ASC_CONTACT_EMAIL }}
+      ASC_CONTACT_PHONE: ${{ secrets.ASC_CONTACT_PHONE }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check the texts fit the App Store limits
+        run: python3 app-store/check-lengths.py app-store/store-listing.md
+
+      - name: Fill in the App Store page
+        run: |
+          set -o pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          cd ios/scripts && "$RUNNER_TEMP/venv/bin/python" store.py | tee -a "$GITHUB_STEP_SUMMARY"

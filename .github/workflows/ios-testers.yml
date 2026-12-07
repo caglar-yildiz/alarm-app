@@ -31,6 +31,7 @@ jobs:
 
       - name: Open the build to testers
         run: |
+          set -o pipefail
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
           cd ios/scripts && "$RUNNER_TEMP/venv/bin/python" testers.py | tee -a "$GITHUB_STEP_SUMMARY"
