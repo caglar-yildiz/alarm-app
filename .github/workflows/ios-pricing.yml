@@ -1,0 +1,32 @@
+name: iOS price and subscriptions
+
+# Sets BENG's App Store price (free), availability (all but China mainland) and the BENG Premium
+# subscriptions: yearly and monthly plans, names in 14 languages, prices per territory as on Google
+# Play, and a one-week free trial (ios/scripts/pricing.py). Parts already set up are skipped.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pricing:
+    name: Set price and subscriptions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: app-store-signing
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set price and subscriptions
+        run: |
+          set -o pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          cd ios/scripts && "$RUNNER_TEMP/venv/bin/python" pricing.py | tee -a "$GITHUB_STEP_SUMMARY"
