@@ -34,6 +34,34 @@ def call(method, path, body=None, allow=()):
         sys.exit(f"{method} {path} answered {error.code}: {detail}")
 
 
+def explain(plan, shot):
+    """Prints the parts of a subscription App Store Connect looks at, to find what it still misses."""
+    if shot:
+        delivery = (shot["attributes"].get("assetDeliveryState") or {})
+        print(f"    review screenshot: {delivery.get('state')} {delivery.get('errors') or ''}")
+    for localization in call("GET", f"/subscriptions/{plan['id']}/subscriptionLocalizations?limit=50")["data"]:
+        a = localization["attributes"]
+        if a.get("state") != "APPROVED":
+            print(f"    localization {a['locale']}: {a.get('state')}, name {a.get('name')!r}, description {a.get('description')!r}")
+    prices = call("GET", f"/subscriptions/{plan['id']}/prices?limit=200&include=territory")
+    print(f"    prices: {len(prices['data'])}{'+' if prices.get('links', {}).get('next') else ''}")
+    availability = call("GET", f"/subscriptions/{plan['id']}/subscriptionAvailability", allow=(404,)).get("data")
+    if availability:
+        territories = call("GET", f"/subscriptionAvailabilities/{availability['id']}/availableTerritories?limit=200")
+        print(f"    available in {len(territories['data'])} territories"
+              f"{'+' if territories.get('links', {}).get('next') else ''}")
+    else:
+        print("    availability: none")
+    a = plan["attributes"]
+    print(f"    period {a.get('subscriptionPeriod')}, level {a.get('groupLevel')}, "
+          f"review note {'yes' if a.get('reviewNote') else 'no'}, family sharable {a.get('familySharable')}")
+    group = call("GET", f"/subscriptions/{plan['id']}/group")["data"]
+    for localization in call("GET", f"/subscriptionGroups/{group['id']}/subscriptionGroupLocalizations?limit=50")["data"]:
+        a = localization["attributes"]
+        if a.get("state") != "APPROVED":
+            print(f"    group localization {a['locale']}: {a.get('state')}, name {a.get('name')!r}")
+
+
 def main(submit):
     problems = []
     app = call("GET", f"/apps?filter[bundleId]={BUNDLE_ID}")["data"][0]["id"]
@@ -86,6 +114,7 @@ def main(submit):
                       f"review screenshot {'yes' if shot else 'no'}")
                 if plan["attributes"].get("state") == "MISSING_METADATA":
                     problems.append(f"subscription {plan['attributes']['name']} is missing metadata")
+                    explain(plan, shot)
     if len(plans) != len(PRODUCTS):
         problems.append("a subscription is missing")
 
