@@ -15,7 +15,7 @@ jobs:
   testers:
     name: Open the build to testers
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: app-store-signing
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
