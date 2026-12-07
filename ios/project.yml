@@ -58,6 +58,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.caglaryildiz.alarm
         PRODUCT_NAME: BENG
+        # XcodeGen's iOS preset makes every target universal ("1,2"), overriding the project setting above.
+        # BENG is iPhone only; as an iPad app, App Store Connect rejects a portrait-only build (ITMS-90474).
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     dependencies:
@@ -89,6 +92,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.caglaryildiz.alarm.widget
         PRODUCT_NAME: BENGWidget
+        # XcodeGen's iOS preset makes every target universal ("1,2"), overriding the project setting above.
+        # BENG is iPhone only; as an iPad app, App Store Connect rejects a portrait-only build (ITMS-90474).
+        TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
   BENGTests:
     type: bundle.unit-test

@@ -132,6 +132,11 @@ jobs:
           plutil -extract CFBundleVersion raw "$app/PlugIns/BENGWidget.appex/Info.plist"
           codesign -d --entitlements - "$app" 2>/dev/null | grep -q "group.com.caglaryildiz.alarm"
           codesign -d --entitlements - "$app/PlugIns/BENGWidget.appex" 2>/dev/null | grep -q "group.com.caglaryildiz.alarm"
+          # iPhone only: an iPad-capable build that is portrait-only is rejected on upload (ITMS-90474).
+          for plist in "$app/Info.plist" "$app/PlugIns/BENGWidget.appex/Info.plist"; do
+            family=$(plutil -extract UIDeviceFamily json -o - "$plist")
+            [ "$family" = "[1]" ] || { echo "::error::$plist has UIDeviceFamily $family, expected [1] (iPhone only)"; exit 1; }
+          done
 
       - name: Send to App Store Connect
         working-directory: ios
