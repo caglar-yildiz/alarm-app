@@ -34,7 +34,7 @@ def call(method, path, body=None, allow=()):
         sys.exit(f"{method} {path} answered {error.code}: {detail}")
 
 
-def explain(plan, shot):
+def explain(plan, shot, group):
     """Prints the parts of a subscription App Store Connect looks at, to find what it still misses."""
     if shot:
         delivery = (shot["attributes"].get("assetDeliveryState") or {})
@@ -55,7 +55,6 @@ def explain(plan, shot):
     a = plan["attributes"]
     print(f"    period {a.get('subscriptionPeriod')}, level {a.get('groupLevel')}, "
           f"review note {'yes' if a.get('reviewNote') else 'no'}, family sharable {a.get('familySharable')}")
-    group = call("GET", f"/subscriptions/{plan['id']}/group")["data"]
     for localization in call("GET", f"/subscriptionGroups/{group['id']}/subscriptionGroupLocalizations?limit=50")["data"]:
         a = localization["attributes"]
         if a.get("state") != "APPROVED":
@@ -114,7 +113,7 @@ def main(submit):
                       f"review screenshot {'yes' if shot else 'no'}")
                 if plan["attributes"].get("state") == "MISSING_METADATA":
                     problems.append(f"subscription {plan['attributes']['name']} is missing metadata")
-                    explain(plan, shot)
+                    explain(plan, shot, group)
     if len(plans) != len(PRODUCTS):
         problems.append("a subscription is missing")
 
