@@ -157,6 +157,7 @@ yönetimi uygulama içinden `manageSubscriptionsSheet` ile açılır.
 - App Store Connect'te uygulama kaydı (`com.caglaryildiz.alarm`), App Group ve abonelikler.
 - Gizlilik etiketleri: veri toplanmaz; hava durumu için konum yerine seçilen şehrin koordinatı MET Norway'e
   gönderilir. Gizlilik politikası: https://caglar-yildiz.github.io/alarm-app/
-- Ekran görüntüleri ve 14 dildeki açıklamalar `play-console/store-listing.md` metinlerinden uyarlanabilir.
+- 14 dildeki App Store metinleri `app-store/store-listing.md`, App Store Connect form cevapları (yaş sınırı,
+  gizlilik etiketi, abonelikler, inceleme notu) `app-store/connect-answers.md` dosyasındadır.
 - Uygulama arka planda ses için `audio` modunu yalnızca görev ekranında çalan alarm sesi için kullanır; inceleme
   notunda bunu belirt.

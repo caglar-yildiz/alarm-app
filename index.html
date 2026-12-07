@@ -20,11 +20,11 @@
 
 <h1>Privacy Policy</h1>
 <p><strong>Application:</strong> BENG Alarm</p>
-<p><strong>Last updated:</strong> November 21, 2026</p>
+<p><strong>Last updated:</strong> December 7, 2026</p>
 
 <h2>1. Introduction</h2>
 <p>
-BENG Alarm ("the application") is an Android alarm clock. This policy explains what
+BENG Alarm ("the application") is an alarm clock for Android and iPhone. This policy explains what
 information the application handles, where it goes and why. In short: the application
 has no ads, no accounts and no analytics, and the developer does not receive or store
 any personal data.
@@ -44,9 +44,9 @@ free-trial record and your wake-up statistics (when each alarm was turned off, s
 or missed) are stored locally on your device. They are not sent to the developer.
 </p>
 
-<h2>4. Android Backup and Google Block Store</h2>
+<h2>4. Backups</h2>
 <p>
-If Android backup is turned on, the data in section 3 is included in your device's
+<strong>Android:</strong> if Android backup is turned on, the data in section 3 is included in your device's
 backup to your Google account so it can be restored after reinstalling the application
 or moving to a new phone. The start date of the free trial, together with a one-way
 hash of the device's Android ID, is also kept in Google Block Store so the 7-day free
@@ -54,6 +54,13 @@ trial can be used only once per phone and Google account. These backups are hand
 Google under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>,
 are end-to-end encrypted where supported by your device, and cannot be read by the
 developer. You can turn backup off in your device's settings.
+</p>
+<p>
+<strong>iPhone:</strong> the data in section 3 is included in your iCloud or computer
+backup, as set in your iPhone's settings, and is handled by Apple under the
+<a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a>. It cannot be read by
+the developer. The free trial on iPhone is an App Store offer that Apple keeps track of;
+the application stores nothing for it.
 </p>
 
 <h2>5. Weather</h2>
@@ -66,6 +73,19 @@ you choose is sent. The request also includes the application's name and version
 MET Norway receives these requests under its own privacy terms.
 If you do not use the weather feature, no request is made.
 </p>
+<p>
+On iPhone, when you search for a place outside Türkiye, the text you type is sent to
+Apple's geocoding service to find the place's coordinates, under the
+<a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a>. Places in Türkiye
+are found within the application without any request.
+</p>
+
+<h2>5a. Public Holidays</h2>
+<p>
+If you turn on public holidays in the Reminders tab, the application asks the free
+Nager.Date service (date.nager.at) for the holidays of the country you selected, sending
+only the country code and the year. No other information is sent.
+</p>
 
 <h2>6. Camera</h2>
 <p>
@@ -77,27 +97,29 @@ and are not sent anywhere.
 <h2>6a. Step Counting</h2>
 <p>
 The optional walking mission uses your phone's step sensor, with the Physical activity
-permission, to count steps while the alarm screen is open. Steps are counted on your
+permission on Android or the Motion &amp; Fitness permission on iPhone, to count steps while
+the alarm screen is open. On iPhone, the shake mission also reads the motion sensor while it is open. Steps are counted on your
 device only; they are not saved and are not sent anywhere.
 </p>
 
 <h2>6b. Reading the Briefing Aloud</h2>
 <p>
 If you turn on "Read it aloud", the morning briefing text (greeting, time, weather and
-streak) is passed to the text-to-speech engine installed on your phone, such as Google's
-speech services, which speaks it. The developer does not receive this text.
+streak) is passed to the text-to-speech engine on your phone, such as Google's speech
+services on Android or the built-in voices on iPhone, which speaks it. The developer does not receive this text.
 </p>
 
 <h2>7. Subscriptions and Payments</h2>
 <p>
-BENG Premium is sold as a subscription through Google Play. Payments are processed by
-Google; the developer does not receive your payment details. The application asks
-Google Play whether you have an active subscription and keeps only that result on your
-device. You can manage or cancel subscriptions in the Google Play Store.
+BENG Premium is sold as a subscription through Google Play on Android and through the
+App Store on iPhone. Payments are processed by Google or Apple; the developer does not
+receive your payment details. The application asks the store whether you have an active
+subscription and keeps only that result on your device. You can manage or cancel
+subscriptions in the Google Play Store, or in your Apple Account settings on iPhone.
 </p>
 
 <h2>8. Application Permissions</h2>
-<p>The application requests these Android permissions:</p>
+<p>On Android, the application requests these permissions:</p>
 <ul>
   <li>Exact alarms: to ring alarms exactly on time.</li>
   <li>Notifications: to show ringing alarms, upcoming alarms, finished timers, the wake check and bedtime reminders.</li>
@@ -107,20 +129,31 @@ device. You can manage or cancel subscriptions in the Google Play Store.
   <li>Run at startup: to restore scheduled alarms after the device restarts.</li>
   <li>Camera: for the optional QR-code mission (see section 6).</li>
   <li>Physical activity: for the optional walking mission (see section 6a).</li>
-  <li>Internet: for the weather feature and Google Play subscriptions.</li>
+  <li>Internet: for the weather feature, public holidays and Google Play subscriptions.</li>
 </ul>
+<p>On iPhone, the application asks for these permissions:</p>
+<ul>
+  <li>Alarms (AlarmKit): to ring alarms even in silent mode and during Focus.</li>
+  <li>Notifications: for reminders, upcoming alarms, finished timers, the wake check and bedtime reminders.</li>
+  <li>Camera: for the optional QR-code mission (see section 6).</li>
+  <li>Motion &amp; Fitness: for the optional walking and shake missions (see section 6a).</li>
+</ul>
+<p>
+On iPhone, the application also plays the alarm sound in the background while a mission
+is open, and refreshes its alarm schedule in the background from time to time.
+</p>
 
 <h2>9. Data Sharing and Sale</h2>
 <p>
 The developer does not sell, rent or share personal data. Data is sent to third parties
-only as described in sections 4, 5 and 7, when you use those features.
+only as described in sections 4, 5, 5a and 7, when you use those features.
 </p>
 
 <h2>10. Data Deletion</h2>
 <p>
 Because the developer does not store your data, there is nothing to delete on the
 developer's side. You can delete all application data by clearing the application's
-storage or uninstalling it, and remove backups from your Google account settings.
+storage or uninstalling it, and remove backups from your Google account or iCloud settings.
 </p>
 
 <h2>11. Children's Privacy</h2>
@@ -139,7 +172,7 @@ Updates will be published on this page with a new "Last updated" date.
 <h2>13. Contact</h2>
 <p>
 For privacy-related questions, please contact the developer using the contact
-information provided in the application's Google Play Store listing.
+information provided in the application's Google Play or App Store listing.
 </p>
 
 </body>
