@@ -68,17 +68,23 @@ def upsert(kind, existing, locale, attributes, parent_type, parent_id, parent_ke
 def patch_dropping_unknown(kind, item_id, attributes):
     """PATCHes [attributes], leaving out any the API says it doesn't know (Apple renames rating questions)."""
     attributes = dict(attributes)
-    for _ in range(len(attributes)):
+    for _ in range(len(attributes) + 10):
         result = call("PATCH", f"/{kind}/{item_id}", {"data": {"type": kind, "id": item_id, "attributes": attributes}},
                       allow=(409, 422))
         if "error" not in result:
             return attributes
-        unknown = set(re.findall(r'"/data/attributes/(\w+)"', result["detail"])) & set(attributes)
-        if not unknown:
+        named = set(re.findall(r'"/data/attributes/(\w+)"', result["detail"]))
+        unknown = named & set(attributes)
+        required = named - set(attributes) if "ATTRIBUTE.REQUIRED" in result["detail"] else set()
+        if not unknown and not required:
             sys.exit(f"PATCH /{kind}/{item_id} answered {result['error']}: {result['detail']}")
         for name in unknown:
             print(f"  The API doesn't take '{name}' here; leaving it out.")
             attributes.pop(name)
+        for name in required:
+            # A newer yes/no question; none of them applies to BENG.
+            print(f"  The API also asks '{name}'; answering no.")
+            attributes[name] = False
     sys.exit(f"PATCH /{kind}/{item_id} kept failing.")
 
 
@@ -117,7 +123,7 @@ def main():
         "violenceRealisticProlongedGraphicOrSadistic": none,
         "gambling": False, "lootBox": False, "unrestrictedWebAccess": False, "advertising": False,
         "ageAssurance": False, "healthOrWellnessTopics": False, "messagingAndChat": False,
-        "parentalControls": False, "userGeneratedContent": False})
+        "parentalControls": False, "userGeneratedContent": False, "socialMedia": False})
     print(f"Age rating: {len(taken)} questions answered none/no")
 
     # The version being prepared.
