@@ -1527,7 +1527,21 @@ class MainActivity : ReminderScreen() {
                 }
             }
         }
-        actions += getString(R.string.editor_delete) to {
+        // The actions are real buttons, like everywhere else in the app: a plain list item read as text.
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(4), dp(24), 0)
+        }
+        val menu = android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
+            .setTitle(if (alarm.label.isBlank()) time else "$time · ${alarm.label}")
+            .setView(list)
+            .setNegativeButton(getString(R.string.cancel), null)
+            .create()
+        actions.forEach { (text, action) ->
+            button(text, list, primary = false) { menu.dismiss(); action() }
+        }
+        button(getString(R.string.editor_delete), list, primary = false, destructive = true) {
+            menu.dismiss()
             android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
                 .setTitle(getString(R.string.editor_delete_confirm))
                 .setNegativeButton(getString(R.string.cancel), null)
@@ -1536,11 +1550,7 @@ class MainActivity : ReminderScreen() {
                     render()
                 }.show()
         }
-        android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
-            .setTitle(if (alarm.label.isBlank()) time else "$time · ${alarm.label}")
-            .setItems(actions.map { it.first }.toTypedArray()) { _, index -> actions[index].second() }
-            .setNegativeButton(getString(R.string.cancel), null)
-            .show()
+        menu.show()
     }
 
     /** A tappable tag, styled like the alarm tags but in the accent color. */
