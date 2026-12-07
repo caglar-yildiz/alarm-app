@@ -11,7 +11,7 @@ Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (as for signing.py), and the contact
 asks for: ASC_CONTACT_NAME ("First Last"), ASC_CONTACT_EMAIL (also used as the feedback address) and
 ASC_CONTACT_PHONE (with country code, e.g. +90...). They stay in GitHub secrets, not in this file.
 """
-import json, os, sys, urllib.error, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
 
 from signing import API, token
 
@@ -112,17 +112,34 @@ def main():
          {"data": [{"type": "builds", "id": build["id"]}]}, allow=(409,))
     print(f"Build added to '{GROUP}'.")
 
-    # Beta App Review, once per build.
+    # What Apple thinks of the build, so a refused submission can be explained.
+    attributes = build["attributes"]
+    beta = call("GET", f"/builds/{build['id']}/buildBetaDetail", allow=(404,)).get("data") or {}
+    print(f"Build state: processing {attributes.get('processingState')}, expired {attributes.get('expired')}, "
+          f"usesNonExemptEncryption {attributes.get('usesNonExemptEncryption')}, "
+          f"external {beta.get('attributes', {}).get('externalBuildState')}")
+    if attributes.get("usesNonExemptEncryption") is None:
+        # Export compliance not answered yet; the app uses only HTTPS (ITSAppUsesNonExemptEncryption is false).
+        call("PATCH", f"/builds/{build['id']}", {"data": {"type": "builds", "id": build["id"],
+             "attributes": {"usesNonExemptEncryption": False}}})
+        print("Export compliance answered: no non-exempt encryption.")
+
+    # Beta App Review, once per build. Apple sometimes answers 422 "try again later" right after the
+    # build joins a group, so try a few times.
     submission = call("GET", f"/builds/{build['id']}/betaAppReviewSubmission", allow=(404,))
     if submission.get("data"):
         print("Already sent to Beta App Review: " + submission["data"]["attributes"].get("betaReviewState", "?"))
     else:
-        result = call("POST", "/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions",
-                      "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}}, allow=(409, 422))
-        if "error" in result:
-            print("Beta App Review did not take the build: " + result["detail"])
+        for attempt in range(1, 5):
+            result = call("POST", "/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions",
+                          "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}}, allow=(409, 422))
+            if "error" not in result:
+                print("Sent to Beta App Review: " + result["data"]["attributes"].get("betaReviewState", "?"))
+                break
+            print(f"Attempt {attempt}: Beta App Review did not take the build: " + result["detail"])
+            time.sleep(45)
         else:
-            print("Sent to Beta App Review: " + result["data"]["attributes"].get("betaReviewState", "?"))
+            sys.exit("Beta App Review kept refusing the build; see the answers above.")
 
     print(f"Done. The public link is in App Store Connect: TestFlight > {GROUP} > Public Link. "
           "It works once Beta App Review has approved the build (usually within a day).")
