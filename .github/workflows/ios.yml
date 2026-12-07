@@ -52,6 +52,11 @@ jobs:
           grep -q '\*\* BUILD SUCCEEDED \*\*' release.log
           app=DerivedDataRelease/Build/Products/Release-iphoneos/BENG.app
           plutil -lint "$app/PrivacyInfo.xcprivacy" "$app/PlugIns/BENGWidget.appex/PrivacyInfo.xcprivacy"
+          # iPhone only: an iPad-capable build that is portrait-only is rejected on upload (ITMS-90474).
+          for plist in "$app/Info.plist" "$app/PlugIns/BENGWidget.appex/Info.plist"; do
+            family=$(plutil -extract UIDeviceFamily json -o - "$plist")
+            [ "$family" = "[1]" ] || { echo "::error::$plist has UIDeviceFamily $family, expected [1] (iPhone only)"; exit 1; }
+          done
           if [ -e "$app/BENG.storekit" ]; then echo "::error::The StoreKit test file ended up in the app"; exit 1; fi
 
       - name: Screenshots of every tab (demo data)
