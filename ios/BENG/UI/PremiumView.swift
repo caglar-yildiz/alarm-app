@@ -123,7 +123,7 @@ private struct PremiumContent: View {
                 }
             }
             Button(L.s("billing_restore")) { Task { await store.restore() } }.bengStyle(.secondary)
-            if Premium.previewAvailable && !Premium.preview {
+            if Premium.previewAvailable && !Premium.preview && !isDemo {
                 Button(L.s("premium_enable_preview")) {
                     Premium.preview = true
                     Scheduler.request()

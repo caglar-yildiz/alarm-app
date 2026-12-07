@@ -21,6 +21,8 @@ final class StoreModel: ObservableObject {
     private var updates: Task<Void, Never>?
 
     init() {
+        // Screenshots show the trial offer as a new subscriber sees it.
+        trialEligible = isDemo
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result { await transaction.finish() }
@@ -31,13 +33,19 @@ final class StoreModel: ObservableObject {
 
     deinit { updates?.cancel() }
 
-    var plans: [PremiumPlan] { PremiumPlan.allCases.filter { products[$0] != nil } }
+    var plans: [PremiumPlan] { isDemo ? PremiumPlan.allCases : PremiumPlan.allCases.filter { products[$0] != nil } }
     var canBuy: Bool { products[selected] != nil && !purchasing && !Premium.subscribed }
 
-    func price(_ plan: PremiumPlan) -> String? { products[plan]?.displayPrice }
+    func price(_ plan: PremiumPlan) -> String? {
+        #if DEBUG
+        if isDemo { return DemoData.price(plan) }
+        #endif
+        return products[plan]?.displayPrice
+    }
 
     /// How much cheaper a year is than twelve months, in whole percent.
     func yearlySavingsPercent() -> Int? {
+        if isDemo { return 47 }
         guard let year = products[.yearly]?.price, let month = products[.monthly]?.price, month > 0 else { return nil }
         let ratio = NSDecimalNumber(decimal: year).doubleValue / (NSDecimalNumber(decimal: month).doubleValue * 12)
         let percent = Int(100 - ratio * 100)
