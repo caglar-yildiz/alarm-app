@@ -59,7 +59,7 @@ struct AlarmsView: View {
 
     private func nextAlarmCard() -> some View {
         let next = AlarmStore.nextRing()?.1
-        let authorized = AlarmManager.shared.authorizationState == .authorized
+        let authorized = isDemo || AlarmManager.shared.authorizationState == .authorized
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -247,7 +247,7 @@ struct PermissionsCard: View {
     var body: some View {
         let _ = app.revision
         let alarmState = AlarmManager.shared.authorizationState
-        if alarmState != .authorized || !notificationsAllowed {
+        if !isDemo && (alarmState != .authorized || !notificationsAllowed) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L.s("missing_permissions")).font(.headline).foregroundStyle(Color.gold).accessibilityAddTraits(.isHeader)
                 Text(L.s("missing_permissions_intro")).font(.subheadline).foregroundStyle(.white)

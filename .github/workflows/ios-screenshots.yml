@@ -1,0 +1,124 @@
+name: iOS App Store screenshots
+
+# Takes BENG's App Store screenshots on the largest iPhone simulator (6.9", 1320 x 2868) with demo
+# data, in all 14 languages, plus the Premium screen for the subscriptions' review, and uploads them
+# to the version being prepared (ios/scripts/screenshots.py). Each language's set is replaced whole.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Take the screenshots but don't upload them
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Take and upload screenshots
+    runs-on: macos-26
+    timeout-minutes: 90
+    environment: app-store-signing
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Select the newest Xcode 26
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+
+      - name: Build for the 6.9-inch iPhone simulator
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          device="$(xcrun simctl list devices available | grep -E '^\s+iPhone [0-9]+ Pro Max \(' | tail -1 | sed -E 's/^ +(.*) \(([0-9A-F-]+)\).*/\2/')"
+          [ -n "$device" ] || { echo "::error::No Pro Max simulator"; xcrun simctl list devices available; exit 1; }
+          xcrun simctl list devices available | grep "$device"
+          echo "SIM_DEVICE=$device" >> "$GITHUB_ENV"
+          set -o pipefail
+          xcodebuild build -project BENG.xcodeproj -scheme BENG -destination "id=$device" \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E 'error:|\*\* BUILD' || true
+          grep -q '\*\* BUILD SUCCEEDED \*\*' build.log
+
+      - name: Take the screenshots
+        working-directory: ios
+        run: |
+          app="$(ls -d DerivedData/Build/Products/Debug-iphonesimulator/BENG.app)"
+          xcrun simctl boot "$SIM_DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$SIM_DEVICE" -b
+          xcrun simctl status_bar "$SIM_DEVICE" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          shot() {
+            xcrun simctl terminate "$SIM_DEVICE" com.caglaryildiz.alarm 2>/dev/null || true
+            xcrun simctl launch "$SIM_DEVICE" com.caglaryildiz.alarm -seedDemo "${@:2}" > /dev/null
+            sleep 8
+            xcrun simctl io "$SIM_DEVICE" screenshot "$1" > /dev/null
+          }
+          for lang in en tr de fr es it pt-BR nl ja ko zh-Hant ar th id; do
+            dir="shots/$lang"; mkdir -p "$dir"
+            # A fresh install per language, so the demo alarms are written in that language.
+            xcrun simctl uninstall "$SIM_DEVICE" com.caglaryildiz.alarm 2>/dev/null || true
+            xcrun simctl install "$SIM_DEVICE" "$app"
+            shot "$dir/01-alarms.png" -demoLanguage "$lang" -demoTab alarms
+            shot "$dir/02-ring.png" -demoLanguage "$lang" -demoScreen ring
+            shot "$dir/03-editor.png" -demoLanguage "$lang" -demoScreen editor
+            shot "$dir/04-tools.png" -demoLanguage "$lang" -demoTab tools
+            shot "$dir/05-briefing.png" -demoLanguage "$lang" -demoScreen briefing
+            shot "$dir/06-reminders.png" -demoLanguage "$lang" -demoTab reminders
+            shot "$dir/07-weather.png" -demoLanguage "$lang" -demoTab weather
+            echo "$lang done"
+          done
+          xcrun simctl uninstall "$SIM_DEVICE" com.caglaryildiz.alarm
+          xcrun simctl install "$SIM_DEVICE" "$app"
+          shot shots/review.png -demoLanguage en -demoLocked -demoTab premium
+          python3 - <<'PY'
+          import struct, glob, sys
+          bad = []
+          for path in sorted(glob.glob("shots/**/*.png", recursive=True)):
+              with open(path, "rb") as f:
+                  w, h = struct.unpack(">II", f.read(24)[16:24])
+              if (w, h) not in ((1320, 2868), (1290, 2796)):
+                  bad.append(f"{path}: {w}x{h}")
+          print("\n".join(bad) or "All screenshots are 6.9-inch size")
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BENG-app-store-screenshots
+          path: ios/shots
+          retention-days: 30
+
+      - name: Contact sheet for review
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip -q install pillow
+          /tmp/venv/bin/python - <<'PY'
+          from PIL import Image
+          names = ["en/01-alarms", "en/02-ring", "en/03-editor", "en/04-tools", "en/05-briefing", "en/06-reminders",
+                   "en/07-weather", "review", "tr/01-alarms", "ar/01-alarms"]
+          shots = [Image.open(f"ios/shots/{n}.png").convert("RGB") for n in names]
+          w = 260; h = int(shots[0].height * w / shots[0].width)
+          sheet = Image.new("RGB", (w * 5, h * 2))
+          for i, s in enumerate(shots): sheet.paste(s.resize((w, h), Image.LANCZOS), ((i % 5) * w, (i // 5) * h))
+          sheet.save("/tmp/sheet.jpg", quality=60)
+          PY
+          echo "SHEET-BEGIN"; base64 -i /tmp/sheet.jpg | fold -w 2000; echo "SHEET-END"
+
+      - name: Upload to App Store Connect
+        if: ${{ !inputs.dry_run }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          cd ios/scripts && "$RUNNER_TEMP/venv/bin/python" screenshots.py ../shots | tee -a "$GITHUB_STEP_SUMMARY"
