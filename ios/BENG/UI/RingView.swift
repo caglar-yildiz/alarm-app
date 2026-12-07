@@ -103,11 +103,12 @@ struct RingView: View {
 
     private var header: some View {
         VStack(spacing: 6) {
-            Text(L.s(session.preview ? "preview" : "alarm_ringing")).font(.title2.weight(.semibold)).foregroundStyle(.white)
+            // App Store screenshots show the preview as a real ringing alarm.
+            Text(L.s(session.preview && !isDemo ? "preview" : "alarm_ringing")).font(.title2.weight(.semibold)).foregroundStyle(.white)
             if !session.label.isEmpty { Text(session.label).foregroundStyle(Color.muted) }
             TimeText(L.clock(session.startedAt), size: 60)
             AstralPlanet().frame(height: 112)
-            if session.preview {
+            if session.preview && !isDemo {
                 Text(L.s("preview_note")).font(.footnote).foregroundStyle(Color.muted)
                 Button(L.s("preview_close")) { close() }.bengStyle(.secondary)
             }
