@@ -83,6 +83,14 @@ numarasıdır; sürüm (`1.0.0`) `project.yml` içindeki `MARKETING_VERSION`'dı
 Connect'te **TestFlight** sekmesinde görünür. Kendini **Internal Testing** grubuna ekle, iPhone'a
 **TestFlight** uygulamasını kur ve daveti kabul et.
 
+**Arkadaşlara açmak (dış test):** derleme TestFlight'ta hazır görününce GitHub → **Actions → iOS TestFlight
+testers → Run workflow**. İş akışı "Friends" dış test grubunu herkese açık bağlantıyla kurar, son derlemeyi ekler,
+test bilgilerini doldurur ve derlemeyi Beta App Review'a gönderir. Bunun için `app-store-signing` ortamında üç
+secret daha gerekir: `ASC_CONTACT_NAME` (ad soyad), `ASC_CONTACT_EMAIL` (geri bildirim ve inceleme iletişimi),
+`ASC_CONTACT_PHONE` (ülke koduyla). Onaydan sonra bağlantı App Store Connect → TestFlight → Friends →
+**Public Link**'tedir. Her TestFlight çalışması önceki BENG imza sertifikasını iptal eder; Apple'ın bu konudaki
+e-postası beklenen bir şeydir ve yüklenmiş derlemeleri etkilemez.
+
 "Upload succeeded" yalnızca Apple'ın dosyayı aldığı anlamına gelir. Apple sonradan reddederse derleme hiçbir
 yerde görünmez; sebep yalnızca hesap sahibine e-postayla gelir (ITMS kodlarıyla). Gizlilik bildirimleri
 (`BENG/PrivacyInfo.xcprivacy`, `BENGWidget/PrivacyInfo.xcprivacy`) bu yüzden hazır ve iş akışı yüklemeden önce

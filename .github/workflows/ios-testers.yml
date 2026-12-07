@@ -1,0 +1,36 @@
+name: iOS TestFlight testers
+
+# Opens the newest processed TestFlight build to friends: creates the external group "Friends" with a
+# public link, adds the build, fills in the test information and sends the build to Beta App Review.
+# Uses the same App Store Connect key as iOS TestFlight, plus ASC_CONTACT_NAME, ASC_CONTACT_EMAIL and
+# ASC_CONTACT_PHONE (App Review's contact) in the app-store-signing environment.
+# Run it by hand from the Actions tab (on main) after a build shows as ready in TestFlight.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testers:
+    name: Open the build to testers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: app-store-signing
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_CONTACT_NAME: ${{ secrets.ASC_CONTACT_NAME }}
+      ASC_CONTACT_EMAIL: ${{ secrets.ASC_CONTACT_EMAIL }}
+      ASC_CONTACT_PHONE: ${{ secrets.ASC_CONTACT_PHONE }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Open the build to testers
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          cd ios/scripts && "$RUNNER_TEMP/venv/bin/python" testers.py | tee -a "$GITHUB_STEP_SUMMARY"
