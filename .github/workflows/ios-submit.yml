@@ -1,0 +1,41 @@
+name: iOS submit for review
+
+# Checks that BENG 1.0.0 is ready for App Review (build, screenshots, texts, subscriptions) and,
+# only when "submit" is ticked, attaches the newest build and sends the version together with the
+# Premium subscriptions to App Review (ios/scripts/submit.py). Without the tick nothing is changed.
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: "Really send to App Review (unticked: only check)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Check and submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: app-store-signing
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check and submit
+        env:
+          SUBMIT: ${{ inputs.submit }}
+        run: |
+          set -o pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          cd ios/scripts
+          if [ "$SUBMIT" = "true" ]; then flag=--submit; else flag=; fi
+          "$RUNNER_TEMP/venv/bin/python" submit.py $flag | tee -a "$GITHUB_STEP_SUMMARY"
