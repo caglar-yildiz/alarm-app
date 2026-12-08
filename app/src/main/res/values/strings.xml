@@ -340,9 +340,12 @@
     <string name="reminder_lead_none">Only on the day</string>
     <string name="reminder_lead_day">1 day before</string>
     <string name="reminder_lead_week">1 week before</string>
-    <string name="reminder_ring">Ring like an alarm</string>
-    <string name="reminder_ring_hint">Opens the alarm screen with sound instead of a quiet notification.</string>
-    <string name="reminder_ring_tag">Rings</string>
+    <string name="reminder_sound">Sound</string>
+    <string name="reminder_sound_short">Short</string>
+    <string name="reminder_sound_long">Long</string>
+    <string name="reminder_sound_hint">At the reminder’s time it fills the screen. Short plays a brief chime; Long rings until you tap Done.</string>
+    <string name="reminder_sound_long_tag">Long sound</string>
+    <string name="reminder_screen_label">Reminder</string>
     <string name="reminder_delete">Delete reminder</string>
     <string name="reminder_delete_confirm">Delete this reminder?</string>
     <string name="reminder_premium_hint">This is a Premium feature. Try it free for 7 days.</string>

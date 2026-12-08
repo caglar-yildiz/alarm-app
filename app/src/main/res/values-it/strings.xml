@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">Solo il giorno stesso</string>
     <string name="reminder_lead_day">1 giorno prima</string>
     <string name="reminder_lead_week">1 settimana prima</string>
-    <string name="reminder_ring">Suona come una sveglia</string>
-    <string name="reminder_ring_hint">Apre la schermata della sveglia con suono invece di una notifica silenziosa.</string>
-    <string name="reminder_ring_tag">Suona</string>
+    <string name="reminder_sound">Suono</string>
+    <string name="reminder_sound_short">Breve</string>
+    <string name="reminder_sound_long">Lungo</string>
+    <string name="reminder_sound_hint">All’ora del promemoria occupa tutto lo schermo. Breve: un rintocco breve. Lungo: suona finché non tocchi Fatto.</string>
+    <string name="reminder_sound_long_tag">Suono lungo</string>
+    <string name="reminder_screen_label">Promemoria</string>
     <string name="reminder_delete">Elimina promemoria</string>
     <string name="reminder_delete_confirm">Eliminare questo promemoria?</string>
     <string name="reminder_premium_hint">È una funzione Premium. Provala gratis per 7 giorni.</string>

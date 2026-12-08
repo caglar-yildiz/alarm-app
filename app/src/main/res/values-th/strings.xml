@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">เฉพาะวันนั้น</string>
     <string name="reminder_lead_day">1 วันก่อน</string>
     <string name="reminder_lead_week">1 สัปดาห์ก่อน</string>
-    <string name="reminder_ring">ดังเหมือนนาฬิกาปลุก</string>
-    <string name="reminder_ring_hint">เปิดหน้าจอปลุกพร้อมเสียงแทนการแจ้งเตือนแบบเงียบ</string>
-    <string name="reminder_ring_tag">มีเสียง</string>
+    <string name="reminder_sound">เสียง</string>
+    <string name="reminder_sound_short">สั้น</string>
+    <string name="reminder_sound_long">ยาว</string>
+    <string name="reminder_sound_hint">เมื่อถึงเวลาการเตือนจะแสดงเต็มหน้าจอ สั้น: เสียงกริ่งสั้นๆ ยาว: ดังจนกว่าคุณจะแตะเสร็จแล้ว</string>
+    <string name="reminder_sound_long_tag">เสียงยาว</string>
+    <string name="reminder_screen_label">การเตือน</string>
     <string name="reminder_delete">ลบการแจ้งเตือน</string>
     <string name="reminder_delete_confirm">ลบการแจ้งเตือนนี้ไหม?</string>
     <string name="reminder_premium_hint">นี่คือฟีเจอร์พรีเมียม ทดลองใช้ฟรี 7 วัน</string>

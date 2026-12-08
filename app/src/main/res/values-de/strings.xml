@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">Nur am Tag selbst</string>
     <string name="reminder_lead_day">1 Tag vorher</string>
     <string name="reminder_lead_week">1 Woche vorher</string>
-    <string name="reminder_ring">Wie ein Wecker klingeln</string>
-    <string name="reminder_ring_hint">Öffnet den Weckbildschirm mit Ton statt einer stillen Benachrichtigung.</string>
-    <string name="reminder_ring_tag">Klingelt</string>
+    <string name="reminder_sound">Ton</string>
+    <string name="reminder_sound_short">Kurz</string>
+    <string name="reminder_sound_long">Lang</string>
+    <string name="reminder_sound_hint">Zur Erinnerungszeit füllt sie den ganzen Bildschirm. Kurz: ein kurzer Klang. Lang: klingelt, bis du auf Erledigt tippst.</string>
+    <string name="reminder_sound_long_tag">Langer Ton</string>
+    <string name="reminder_screen_label">Erinnerung</string>
     <string name="reminder_delete">Erinnerung löschen</string>
     <string name="reminder_delete_confirm">Diese Erinnerung löschen?</string>
     <string name="reminder_premium_hint">Das ist eine Premium-Funktion. Teste sie 7 Tage kostenlos.</string>

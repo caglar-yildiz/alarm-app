@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">Seulement le jour même</string>
     <string name="reminder_lead_day">1 jour avant</string>
     <string name="reminder_lead_week">1 semaine avant</string>
-    <string name="reminder_ring">Sonner comme une alarme</string>
-    <string name="reminder_ring_hint">Ouvre l’écran d’alarme avec du son au lieu d’une notification discrète.</string>
-    <string name="reminder_ring_tag">Sonne</string>
+    <string name="reminder_sound">Son</string>
+    <string name="reminder_sound_short">Court</string>
+    <string name="reminder_sound_long">Long</string>
+    <string name="reminder_sound_hint">À l’heure du rappel, il occupe tout l’écran. Court : un bref carillon. Long : sonne jusqu’à ce que vous touchiez Terminé.</string>
+    <string name="reminder_sound_long_tag">Son long</string>
+    <string name="reminder_screen_label">Rappel</string>
     <string name="reminder_delete">Supprimer le rappel</string>
     <string name="reminder_delete_confirm">Supprimer ce rappel ?</string>
     <string name="reminder_premium_hint">C’est une fonction Premium. Essaie-la gratuitement pendant 7 jours.</string>

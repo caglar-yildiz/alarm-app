@@ -27,9 +27,18 @@ internal enum class ReminderRepeat(val labelRes: Int) {
 }
 
 /**
+ * How a reminder sounds when its full-screen reminder screen opens: [SHORT] is a brief chime, then quiet;
+ * [LONG] rings, growing louder, until it is marked done or snoozed (Premium).
+ */
+internal enum class ReminderSound(val labelRes: Int) {
+    SHORT(R.string.reminder_sound_short),
+    LONG(R.string.reminder_sound_long)
+}
+
+/**
  * A reminder the user sets like an alarm: a title, an optional note, a date and time and how it repeats.
  * [leadDays] adds an early heads-up (1 or 7 days before, Premium) next to the on-the-day notice.
- * [ring] makes it ring like an alarm instead of posting a notification (Premium).
+ * At its moment it takes the full screen; [sound] is a short chime or, with Premium, a long ring.
  */
 internal data class Reminder(
     val id: String = UUID.randomUUID().toString(),
@@ -40,7 +49,7 @@ internal data class Reminder(
     val repeat: ReminderRepeat = ReminderRepeat.ONCE,
     val days: Set<Int> = emptySet(),
     val leadDays: Int = 0,
-    val ring: Boolean = false,
+    val sound: ReminderSound = ReminderSound.SHORT,
     val enabled: Boolean = true,
     val snoozeAt: Long = 0
 ) {
@@ -123,13 +132,20 @@ internal class Reminders(context: Context) {
             return
         }
         val premium = PremiumAccess(app).unlocked
-        if (reminder.ring && premium && !notice.early) {
-            app.startForegroundService(Intent(app, RingService::class.java)
-                .putExtra("id", REMINDER_PREFIX + reminder.id)
-                .putExtra("task", AlarmTask.NONE.name)
-                .putExtra("label", reminder.title)
-                .putExtra("crescendo", true))
-        } else if (!notice.early || premium) {
+        if (!notice.early) {
+            // The reminder's own moment takes the whole screen; early heads-ups stay quiet notifications.
+            val long = reminder.sound == ReminderSound.LONG && premium
+            val started = runCatching {
+                app.startForegroundService(Intent(app, RingService::class.java)
+                    .putExtra("id", REMINDER_PREFIX + reminder.id)
+                    .putExtra("task", AlarmTask.NONE.name)
+                    .putExtra("label", reminder.title)
+                    .putExtra(RingService.EXTRA_NOTE, reminder.note)
+                    .putExtra(RingService.EXTRA_SHORT_SOUND, !long)
+                    .putExtra("crescendo", true))
+            }.isSuccess
+            if (!started) notify(reminder, notice)
+        } else if (premium) {
             notify(reminder, notice)
         }
         var updated = reminder.copy(snoozeAt = if (notice.snoozed) 0 else reminder.snoozeAt)
@@ -137,6 +153,12 @@ internal class Reminders(context: Context) {
         if (reminder.repeat == ReminderRepeat.ONCE && !notice.early && !notice.snoozed) updated = updated.copy(enabled = false)
         write(all().map { if (it.id == id) updated else it })
         schedule(updated)
+    }
+
+    /** A reminder screen that was left unanswered until it timed out stays in the notifications. */
+    fun missed(id: String) {
+        val reminder = get(id) ?: return
+        notify(reminder, ReminderNotice(System.currentTimeMillis(), LocalDate.now(), early = false))
     }
 
     /** Snooze from the ringing screen: rings again in five minutes. */
@@ -200,7 +222,7 @@ internal class Reminders(context: Context) {
             .put("id", it.id).put("title", it.title).put("note", it.note)
             .put("date", it.date.toString()).put("time", it.time.toString())
             .put("repeat", it.repeat.name).put("days", JSONArray(it.days.sorted()))
-            .put("leadDays", it.leadDays).put("ring", it.ring).put("enabled", it.enabled).put("snoozeAt", it.snoozeAt)
+            .put("leadDays", it.leadDays).put("sound", it.sound.name).put("enabled", it.enabled).put("snoozeAt", it.snoozeAt)
 
         internal fun fromJson(item: JSONObject): Reminder? = runCatching {
             val days = item.optJSONArray("days") ?: JSONArray()
@@ -213,7 +235,9 @@ internal class Reminders(context: Context) {
                 repeat = ReminderRepeat.entries.firstOrNull { it.name == item.optString("repeat") } ?: ReminderRepeat.ONCE,
                 days = List(days.length()) { days.getInt(it) }.toSet(),
                 leadDays = item.optInt("leadDays"),
-                ring = item.optBoolean("ring"),
+                // Reminders saved before the sound choice had "ring": true for ringing like an alarm.
+                sound = ReminderSound.entries.firstOrNull { it.name == item.optString("sound") }
+                    ?: if (item.optBoolean("ring")) ReminderSound.LONG else ReminderSound.SHORT,
                 enabled = item.optBoolean("enabled", true),
                 snoozeAt = item.optLong("snoozeAt")
             )

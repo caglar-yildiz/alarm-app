@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">僅當天</string>
     <string name="reminder_lead_day">前 1 天</string>
     <string name="reminder_lead_week">前 1 週</string>
-    <string name="reminder_ring">像鬧鐘一樣響</string>
-    <string name="reminder_ring_hint">開啟有聲音的鬧鐘畫面，而不是安靜的通知。</string>
-    <string name="reminder_ring_tag">會響</string>
+    <string name="reminder_sound">聲音</string>
+    <string name="reminder_sound_short">短</string>
+    <string name="reminder_sound_long">長</string>
+    <string name="reminder_sound_hint">提醒時間一到就會佔滿整個螢幕。短：響起短暫的鈴聲。長：持續響鈴，直到你點按「已完成」。</string>
+    <string name="reminder_sound_long_tag">長聲音</string>
+    <string name="reminder_screen_label">提醒</string>
     <string name="reminder_delete">刪除提醒</string>
     <string name="reminder_delete_confirm">要刪除這則提醒嗎？</string>
     <string name="reminder_premium_hint">這是進階版功能，可免費試用 7 天。</string>

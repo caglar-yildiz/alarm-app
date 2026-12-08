@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">Só no dia</string>
     <string name="reminder_lead_day">1 dia antes</string>
     <string name="reminder_lead_week">1 semana antes</string>
-    <string name="reminder_ring">Tocar como alarme</string>
-    <string name="reminder_ring_hint">Abre a tela de alarme com som em vez de uma notificação silenciosa.</string>
-    <string name="reminder_ring_tag">Toca</string>
+    <string name="reminder_sound">Som</string>
+    <string name="reminder_sound_short">Curto</string>
+    <string name="reminder_sound_long">Longo</string>
+    <string name="reminder_sound_hint">Na hora do lembrete, ele ocupa a tela inteira. Curto: um toque breve. Longo: toca até você tocar em Concluído.</string>
+    <string name="reminder_sound_long_tag">Som longo</string>
+    <string name="reminder_screen_label">Lembrete</string>
     <string name="reminder_delete">Excluir lembrete</string>
     <string name="reminder_delete_confirm">Excluir este lembrete?</string>
     <string name="reminder_premium_hint">Este é um recurso Premium. Teste grátis por 7 dias.</string>

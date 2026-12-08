@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">Hanya pada harinya</string>
     <string name="reminder_lead_day">1 hari sebelumnya</string>
     <string name="reminder_lead_week">1 minggu sebelumnya</string>
-    <string name="reminder_ring">Berbunyi seperti alarm</string>
-    <string name="reminder_ring_hint">Membuka layar alarm dengan suara, bukan notifikasi senyap.</string>
-    <string name="reminder_ring_tag">Berbunyi</string>
+    <string name="reminder_sound">Suara</string>
+    <string name="reminder_sound_short">Singkat</string>
+    <string name="reminder_sound_long">Panjang</string>
+    <string name="reminder_sound_hint">Pada waktu pengingat, layar penuh menampilkannya. Singkat: bunyi lonceng sebentar. Panjang: berbunyi sampai kamu mengetuk Selesai.</string>
+    <string name="reminder_sound_long_tag">Suara panjang</string>
+    <string name="reminder_screen_label">Pengingat</string>
     <string name="reminder_delete">Hapus pengingat</string>
     <string name="reminder_delete_confirm">Hapus pengingat ini?</string>
     <string name="reminder_premium_hint">Ini fitur Premium. Coba gratis selama 7 hari.</string>

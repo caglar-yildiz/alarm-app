@@ -94,7 +94,7 @@ abstract class ReminderScreen : WeatherScreen() {
         pill(repeatText(reminder), tags)
         if (reminder.leadDays > 0) pill(getString(if (reminder.leadDays == 1) R.string.reminder_lead_day
             else R.string.reminder_lead_week), tags).spaced()
-        if (reminder.ring) pill(getString(R.string.reminder_ring_tag), tags, goldColor, 0x30FFD98C, 0x88FFD98C.toInt()).spaced()
+        if (reminder.sound == ReminderSound.LONG) pill(getString(R.string.reminder_sound_long_tag), tags, goldColor, 0x30FFD98C, 0x88FFD98C.toInt()).spaced()
         if (reminder.note.isNotBlank()) label(reminder.note, 13.5f, item, color = 0xFFD9DCF5.toInt()).apply {
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END

@@ -42,6 +42,9 @@ internal val goldColor = 0xFFFFD98C.toInt()
 abstract class AlarmScreen : Activity() {
     protected lateinit var panel: LinearLayout
     private var scroll: ScrollView? = null
+    /** Whether the on-screen keyboard is up; see [onKeyboardChanged]. */
+    protected var keyboardVisible = false
+        private set
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
@@ -107,9 +110,34 @@ abstract class AlarmScreen : Activity() {
     private fun applyScreenInsets(insets: WindowInsets, hasFooter: Boolean) {
         if (Build.VERSION.SDK_INT >= 35) {
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            panel.setPadding(dp(20) + bars.left, dp(20) + bars.top, dp(20) + bars.right, dp(24) + if (hasFooter) 0 else bars.bottom)
+            // Edge to edge the window is not resized for the keyboard, so the content makes room for it itself.
+            val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
+            val bottom = maxOf(if (hasFooter) 0 else bars.bottom, keyboard)
+            panel.setPadding(dp(20) + bars.left, dp(20) + bars.top, dp(20) + bars.right, dp(24) + bottom)
         } else {
             panel.setPadding(dp(20), dp(20), dp(20), dp(24))
+        }
+        val keyboardUp = Build.VERSION.SDK_INT >= 30 && insets.isVisible(WindowInsets.Type.ime())
+        if (keyboardUp != keyboardVisible) {
+            keyboardVisible = keyboardUp
+            onKeyboardChanged(keyboardUp)
+        }
+    }
+
+    /** Called when the on-screen keyboard opens or closes (Android 11 and later). */
+    protected open fun onKeyboardChanged(visible: Boolean) = Unit
+
+    /** Scrolls the screen so [view], a descendant of [panel], starts near the top. */
+    protected fun scrollTo(view: View) {
+        val container = scroll ?: return
+        container.post {
+            var top = 0
+            var current: View? = view
+            while (current != null && current !== panel) {
+                top += current.top
+                current = current.parent as? View
+            }
+            container.smoothScrollTo(0, (top - dp(12)).coerceAtLeast(0))
         }
     }
 

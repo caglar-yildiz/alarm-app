@@ -22,7 +22,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".AlarmEditorActivity" android:exported="false" />
-        <activity android:name=".MissionPreviewActivity" android:exported="false" />
+        <activity android:name=".MissionPreviewActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PremiumActivity" android:exported="false" />
         <activity android:name=".BriefingActivity" android:exported="false" android:excludeFromRecents="true" />
         <receiver android:name=".WakeCheckReceiver" android:exported="false" />
@@ -40,7 +41,8 @@
         <receiver android:name=".CountdownReceiver" android:exported="false" android:directBootAware="false" />
         <activity android:name=".QrScannerActivity" android:exported="false" />
         <activity android:name=".RingActivity" android:exported="false"
-            android:excludeFromRecents="true" android:launchMode="singleTop" />
+            android:excludeFromRecents="true" android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
         <service android:name=".RingService" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".AlarmReceiver" android:exported="false">
