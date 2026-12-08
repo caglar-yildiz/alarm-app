@@ -40,11 +40,11 @@ struct AlarmEditorView: View {
             VStack(alignment: .leading, spacing: 10) {
                 TextField(L.s("editor_name_hint"), text: $draft.label)
                     .font(.title3)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ink)
                     .padding(12)
-                    .background(LinearGradient(colors: [Color(argb: 0xDA11192F), Color(argb: 0xD6231C37)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                    .background(LinearGradient(colors: [Color.field, Color.field2], startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(argb: 0x748C8CD8)))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.line))
                     .onChange(of: draft.label) { _, value in if value.count > 60 { draft.label = String(value.prefix(60)) } }
                     .accessibilityLabel(L.s("editor_name"))
                 schedule
@@ -128,7 +128,7 @@ struct AlarmEditorView: View {
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+            Text(title).font(.headline).foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
             content()
         }
         .card()
@@ -313,7 +313,7 @@ struct ToneSheet: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(.white)
+                    Text(title).foregroundStyle(Color.ink)
                     if let detail { Text(detail).font(.footnote).foregroundStyle(Color.muted) }
                 }
                 Spacer()

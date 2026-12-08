@@ -489,3 +489,7 @@
 "widget_set" = "Alarme réglée à %@";
 "widget_soon" = "Alarme dans %ld min";
 "widget_soon_label" = "Alarme rapide";
+"theme_title" = "Thème";
+"theme_astral_description" = "Ciel nocturne profond, le look d’origine";
+"theme_safak_description" = "Chaleureux et lumineux, lumière du matin";
+"theme_kutup_description" = "Sobre, frais et net";

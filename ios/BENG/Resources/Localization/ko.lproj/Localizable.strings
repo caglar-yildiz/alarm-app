@@ -489,3 +489,7 @@
 "widget_set" = "%@ 알람이 설정되었습니다";
 "widget_soon" = "%ld분 후 알람";
 "widget_soon_label" = "빠른 알람";
+"theme_title" = "테마";
+"theme_astral_description" = "깊은 밤하늘, 원래의 모습";
+"theme_safak_description" = "따뜻하고 밝은 아침 햇살";
+"theme_kutup_description" = "심플하고 시원하며 선명함";

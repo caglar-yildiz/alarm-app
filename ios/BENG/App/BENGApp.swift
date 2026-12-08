@@ -36,6 +36,10 @@ final class AppModel: ObservableObject {
     @Published var briefingPreview = false
     @Published var ringDismissed = false
     @Published var askReview = false
+    /// The look picked in Tools; changing it redraws the whole app.
+    @Published var theme = AppTheme.current {
+        didSet { AppTheme.current = theme }
+    }
     let store = StoreModel()
 
     private var observer: Any?
@@ -153,11 +157,13 @@ struct BENGApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // Colors are read from the theme when views are built, so a new theme rebuilds the tree.
+                .id(model.theme)
                 .environmentObject(model)
                 .environment(\.locale, AppLanguage.locale)
                 .environment(\.layoutDirection, AppLanguage.isRightToLeft ? .rightToLeft : .leftToRight)
-                .preferredColorScheme(.dark)
-                .tint(.accent)
+                .preferredColorScheme(model.theme.colorScheme)
+                .tint(model.theme.palette.accent)
         }
         .onChange(of: phase) { _, phase in
             if phase == .active { model.activated() }

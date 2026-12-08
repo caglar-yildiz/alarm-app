@@ -106,7 +106,7 @@ struct RemindersView: View {
 
     private func reminderCard(_ reminder: Reminder, _ now: Date) -> some View {
         let next = reminder.nextEvent(now)
-        let color: Color = reminder.enabled ? .white : .muted
+        let color: Color = reminder.enabled ? Color.ink : .muted
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
                 IconBadge(symbol: "bell", size: 42)
@@ -129,7 +129,7 @@ struct RemindersView: View {
                     }
                 }))
                 .labelsHidden()
-                .tint(Color(hex: 0x6969BD))
+                .tint(Color.toggleOn)
                 .accessibilityLabel(reminder.title)
             }
             HStack(spacing: 6) {
@@ -140,7 +140,7 @@ struct RemindersView: View {
                 }
             }
             if !reminder.note.isEmpty {
-                Text(reminder.note).font(.footnote).foregroundStyle(Color(hex: 0xD9DCF5)).lineLimit(2)
+                Text(reminder.note).font(.footnote).foregroundStyle(Color.pick(Color(hex: 0xD9DCF5), .soft)).lineLimit(2)
             }
         }
         .card()
@@ -154,7 +154,7 @@ struct RemindersView: View {
             HStack(spacing: 12) {
                 IconBadge(symbol: "flag", size: 44, colors: [Color(hex: 0xE0A14F), Color(hex: 0x7A3F8F)])
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L.s("holiday_title")).font(.headline).foregroundStyle(.white)
+                    Text(L.s("holiday_title")).font(.headline).foregroundStyle(Color.ink)
                     Text(L.s("holiday_subtitle")).font(.footnote).foregroundStyle(Color.muted)
                 }
             }
@@ -208,7 +208,7 @@ struct RemindersView: View {
             Text(L.s("holiday_upcoming", Self.countryName(Holidays.country))).sectionTitle()
             VStack(spacing: 0) {
                 ForEach(Array((showAll ? all : Array(all.prefix(5))).enumerated()), id: \.offset) { index, holiday in
-                    if index > 0 { Divider().overlay(Color(argb: 0x338C8CD8)) }
+                    if index > 0 { Divider().overlay(Color.hairline) }
                     holidayRow(holiday, today)
                 }
             }
@@ -226,14 +226,14 @@ struct RemindersView: View {
         if holiday.tentative { parts.append(L.s("holiday_tentative")) }
         return HStack(spacing: 12) {
             VStack(spacing: 2) {
-                Text("\(holiday.date.day)").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Text("\(holiday.date.day)").font(.title3.weight(.semibold)).foregroundStyle(Color.ink)
                 Text(L.pattern("MMM", holiday.date.start).uppercased(with: AppLanguage.locale)).font(.caption2).foregroundStyle(Color.muted)
             }
             .frame(width: 54, height: 54)
             .background(holiday.special ? Color(argb: 0x30FFD98C) : Color(argb: 0x404E407B), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(holiday.special ? Color(argb: 0x88FFD98C) : Color(argb: 0x668C8CD8)))
             VStack(alignment: .leading, spacing: 2) {
-                Text(Holidays.displayName(holiday)).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+                Text(Holidays.displayName(holiday)).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(2)
                 Text(parts.joined(separator: " · ")).font(.footnote).foregroundStyle(Color.muted)
             }
             Spacer()
@@ -305,7 +305,7 @@ struct ReminderEditorView: View {
                 }
                 .card()
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(L.s("reminder_when")).font(.headline).foregroundStyle(.white)
+                    Text(L.s("reminder_when")).font(.headline).foregroundStyle(Color.ink)
                     HStack(spacing: 6) {
                         Button(L.date(draft.date)) { sheet = .date }.bengStyle(.secondary).disabled(draft.repeatRule == .daily)
                         Button(draft.time.text) { sheet = .time }.bengStyle(.secondary).frame(maxWidth: 120)
@@ -314,7 +314,7 @@ struct ReminderEditorView: View {
                 }
                 .card()
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(L.s("reminder_extras")).font(.headline).foregroundStyle(.white)
+                    Text(L.s("reminder_extras")).font(.headline).foregroundStyle(Color.ink)
                     if draft.repeatRule != .daily {
                         Button(L.s("reminder_lead_value", leadText) + (premium ? "" : "  ✦")) {
                             if premium { sheet = .lead } else { askPremium() }
@@ -356,11 +356,11 @@ struct ReminderEditorView: View {
     private func input(_ hint: String, _ text: Binding<String>, max: Int, font: Font) -> some View {
         TextField(hint, text: text)
             .font(font)
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.ink)
             .padding(12)
-            .background(LinearGradient(colors: [Color(argb: 0xDA11192F), Color(argb: 0xD6231C37)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            .background(LinearGradient(colors: [Color.field, Color.field2], startPoint: .topLeading, endPoint: .bottomTrailing),
                         in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(argb: 0x748C8CD8)))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.line))
             .onChange(of: text.wrappedValue) { _, value in if value.count > max { text.wrappedValue = String(value.prefix(max)) } }
             .accessibilityLabel(hint)
     }

@@ -28,12 +28,12 @@ struct OrbitDial: View {
                              with: .radialGradient(Gradient(colors: [Color(argb: 0xA6B3A8FF), Color(argb: 0x00B3A8FF)]),
                                                    center: hand, startRadius: 0, endRadius: 26))
                 context.fill(Path(ellipseIn: CGRect(x: hand.x - 15, y: hand.y - 15, width: 30, height: 30)),
-                             with: .linearGradient(Gradient(colors: [Color(hex: 0x9BDFFF), Color(hex: 0xC3A0FC)]),
+                             with: .linearGradient(Gradient(colors: AppTheme.palette.primary),
                                                    startPoint: CGPoint(x: hand.x - 15, y: hand.y - 15), endPoint: CGPoint(x: hand.x + 15, y: hand.y + 15)))
                 func number(_ text: String, _ index: Int, _ count: Int, _ radius: CGFloat, _ isSelected: Bool) {
                     let spot = point(index, count, radius, center)
                     context.draw(Text(text).font(.system(size: isSelected ? 14 : 13, weight: .medium))
-                        .foregroundStyle(isSelected ? Color.midnight : Color(hex: 0xF2F2FF)), at: spot)
+                        .foregroundStyle(isSelected ? Color.midnight : Color.pick(Color(hex: 0xF2F2FF), .ink)), at: spot)
                 }
                 if selectingMinutes {
                     for minute in 0..<60 {
@@ -52,7 +52,7 @@ struct OrbitDial: View {
                         number("\(hour + 12)", hour, 12, inner, time.hour == hour + 12)
                     }
                 }
-                context.fill(Path(ellipseIn: CGRect(x: center.x - 3, y: center.y - 3, width: 6, height: 6)), with: .color(Color(hex: 0xD6D9FF)))
+                context.fill(Path(ellipseIn: CGRect(x: center.x - 3, y: center.y - 3, width: 6, height: 6)), with: .color(Color.pick(Color(hex: 0xD6D9FF), .accent)))
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onEnded { value in
@@ -105,7 +105,7 @@ struct TypeTimeSheet: View {
                 HStack(spacing: 8) {
                     DigitField(hint: L.s("type_hint_hour"), text: $hour, length: 2).focused($focus, equals: 0)
                         .onChange(of: hour) { _, value in if value.count >= 2 { focus = 1 } }
-                    Text(":").font(.system(size: 26)).foregroundStyle(.white)
+                    Text(":").font(.system(size: 26)).foregroundStyle(Color.ink)
                     DigitField(hint: L.s("type_hint_minute"), text: $minute, length: 2).focused($focus, equals: 1)
                 }
                 if let error { Text(error).font(.footnote).foregroundStyle(Color.rose) }
@@ -157,7 +157,7 @@ struct TypeDateSheet: View {
             VStack(spacing: 16) {
                 HStack(spacing: 6) {
                     ForEach(Array(order.enumerated()), id: \.offset) { index, field in
-                        if index > 0 { Text(separator).font(.system(size: 26)).foregroundStyle(.white) }
+                        if index > 0 { Text(separator).font(.system(size: 26)).foregroundStyle(Color.ink) }
                         fieldView(field, next: index + 1 < order.count ? order[index + 1] : nil)
                     }
                 }
@@ -217,12 +217,12 @@ struct DigitField: View {
             .keyboardType(.numberPad)
             .multilineTextAlignment(.center)
             .font(.system(size: 26))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.ink)
             .padding(.vertical, 9)
             .frame(width: length == 4 ? 110 : 80)
-            .background(LinearGradient(colors: [Color(argb: 0xDA11192F), Color(argb: 0xD6231C37)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            .background(LinearGradient(colors: [Color.field, Color.field2], startPoint: .topLeading, endPoint: .bottomTrailing),
                         in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(argb: 0x748C8CD8)))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.line))
             .onChange(of: text) { _, value in
                 let digits = String(value.filter(\.isNumber).prefix(length))
                 if digits != value { text = digits }
@@ -288,7 +288,7 @@ struct DaysSheet: View {
                             if days.contains(day) { days.remove(day) } else { days.insert(day) }
                         } label: {
                             HStack {
-                                Text(L.weekday(day)).foregroundStyle(.white)
+                                Text(L.weekday(day)).foregroundStyle(Color.ink)
                                 Spacer()
                                 if days.contains(day) { Image(systemName: "checkmark").foregroundStyle(Color.accent) }
                             }
@@ -337,7 +337,7 @@ struct ChoiceSheet<Value: Hashable>: View {
                     dismiss()
                 } label: {
                     HStack {
-                        Text(label(value)).foregroundStyle(.white)
+                        Text(label(value)).foregroundStyle(Color.ink)
                         Spacer()
                         if value == selected { Image(systemName: "checkmark").foregroundStyle(Color.accent) }
                     }

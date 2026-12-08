@@ -171,7 +171,7 @@ struct HourlyChart: View {
                 context.draw(Text(first ? L.s("weather_now") : L.clock(hour.time)).font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(first ? Color.accent : Color.muted), at: CGPoint(x: point.x, y: 14))
                 WeatherArt.draw(context, sky: hour.sky, night: hour.night, center: CGPoint(x: point.x, y: 46), size: 34)
-                context.draw(Text("\(Int(hour.temp.rounded()))°").font(.system(size: 14.5)).foregroundStyle(.white),
+                context.draw(Text("\(Int(hour.temp.rounded()))°").font(.system(size: 14.5)).foregroundStyle(Color.ink),
                              at: CGPoint(x: point.x, y: point.y - 14))
                 let r: CGFloat = first ? 4.5 : 3.2
                 context.fill(Path(ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: r * 2, height: r * 2)),

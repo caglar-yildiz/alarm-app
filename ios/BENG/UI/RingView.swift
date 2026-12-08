@@ -124,7 +124,7 @@ struct RingView: View {
     private var header: some View {
         VStack(spacing: 6) {
             // App Store screenshots show the preview as a real ringing alarm.
-            Text(L.s(session.preview && !isDemo ? "preview" : "alarm_ringing")).font(.title2.weight(.semibold)).foregroundStyle(.white)
+            Text(L.s(session.preview && !isDemo ? "preview" : "alarm_ringing")).font(.title2.weight(.semibold)).foregroundStyle(Color.ink)
             if !session.label.isEmpty { Text(session.label).foregroundStyle(Color.muted) }
             TimeText(L.clock(session.startedAt), size: 60)
             AstralPlanet().frame(height: 112)
@@ -141,7 +141,7 @@ struct RingView: View {
     private var compactHeader: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(L.s(session.preview && !isDemo ? "preview" : "alarm_ringing")).font(.headline).foregroundStyle(.white)
+                Text(L.s(session.preview && !isDemo ? "preview" : "alarm_ringing")).font(.headline).foregroundStyle(Color.ink)
                 if !session.label.isEmpty { Text(session.label).font(.subheadline).foregroundStyle(Color.muted).lineLimit(1) }
             }
             Spacer(minLength: 8)
@@ -152,7 +152,7 @@ struct RingView: View {
 
     @ViewBuilder private var mission: some View {
         if let extra = session.extra {
-            Text(extra.task.label).font(.title3.weight(.semibold)).foregroundStyle(.white)
+            Text(extra.task.label).font(.title3.weight(.semibold)).foregroundStyle(Color.ink)
             switch extra.task {
             case .memory: MemoryMission(mission: extra, done: finish)
             case .shapes: ShapesMissionView(mission: extra, done: finish)
@@ -230,15 +230,15 @@ struct MathMissionView: View {
     var body: some View {
         let _ = round
         Text(L.s("math_progress", mission.current, mission.total)).font(.subheadline).foregroundStyle(Color.muted)
-        Text("\(mission.question?.expression ?? "") = ?").font(.system(size: 32, weight: .semibold)).foregroundStyle(.white)
+        Text("\(mission.question?.expression ?? "") = ?").font(.system(size: 32, weight: .semibold)).foregroundStyle(Color.ink)
             .frame(maxWidth: .infinity)
         TextField(L.s("math_answer"), text: $answer)
             .keyboardType(.numberPad)
             .font(.title2)
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.ink)
             .padding(12)
-            .background(Color(argb: 0xDA11192F), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(wrong ? Color.rose : Color(argb: 0x748C8CD8)))
+            .background(Color.field, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(wrong ? Color.rose : Color.line))
         if wrong { Text(L.s("try_again")).font(.footnote).foregroundStyle(Color.rose) }
         Button(L.s("math_check")) {
             switch mission.submit(Int(answer.trimmingCharacters(in: .whitespaces))) {
@@ -262,9 +262,9 @@ struct MemoryMission: View {
     @State private var showing: Task<Void, Never>?
 
     var body: some View {
-        Text(L.s("memory_instructions")).foregroundStyle(.white)
-        Text(display).font(.system(size: 64, weight: .bold)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 104)
-        Text(status).foregroundStyle(.white)
+        Text(L.s("memory_instructions")).foregroundStyle(Color.ink)
+        Text(display).font(.system(size: 64, weight: .bold)).foregroundStyle(Color.ink).frame(maxWidth: .infinity, minHeight: 104)
+        Text(status).foregroundStyle(Color.ink)
         HStack(spacing: 8) {
             ForEach(1...4, id: \.self) { number in
                 Button("\(number)") {
@@ -310,12 +310,12 @@ struct ShapesMissionView: View {
     var body: some View {
         let _ = round
         let shapes = mission.shapes
-        Text(L.s("shapes_instructions")).foregroundStyle(.white)
-        Text(shapes.targets.map { ShapeMission.symbols[$0] }.joined(separator: "  ")).font(.system(size: 36)).foregroundStyle(.white)
+        Text(L.s("shapes_instructions")).foregroundStyle(Color.ink)
+        Text(shapes.targets.map { ShapeMission.symbols[$0] }.joined(separator: "  ")).font(.system(size: 36)).foregroundStyle(Color.ink)
             .frame(maxWidth: .infinity)
             .accessibilityLabel(shapes.targets.map(name).joined(separator: ", "))
         Text(status.isEmpty ? L.s("shapes_find", shapes.progress, name(shapes.targets[min(shapes.progress, 3)])) : status)
-            .font(.headline).foregroundStyle(.white)
+            .font(.headline).foregroundStyle(Color.ink)
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
             ForEach(0..<16, id: \.self) { index in
                 let picked = shapes.selected.contains(index)
@@ -346,16 +346,16 @@ struct TypingMission: View {
     @State private var wrong = false
 
     var body: some View {
-        Text(mission.phrase).font(.title2).foregroundStyle(.white)
+        Text(mission.phrase).font(.title2).foregroundStyle(Color.ink)
         TextField(L.s("typing_hint"), text: $text)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .submitLabel(.done)
             .onSubmit(check)
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.ink)
             .padding(12)
-            .background(Color(argb: 0xDA11192F), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(wrong ? Color.rose : Color(argb: 0x748C8CD8)))
+            .background(Color.field, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(wrong ? Color.rose : Color.line))
         if wrong { Text(L.s("typing_wrong")).font(.footnote).foregroundStyle(Color.rose) }
         Button(L.s("typing_check"), action: check).bengStyle()
     }
@@ -374,7 +374,7 @@ struct ShakeMission: View {
     @State private var motion = CMMotionManager()
 
     var body: some View {
-        Text("\(progress) / \(ExtraMission.shakeCount)").font(.title).foregroundStyle(.white)
+        Text("\(progress) / \(ExtraMission.shakeCount)").font(.title).foregroundStyle(Color.ink)
         if !available { Button(L.s("math_fallback")) { fallback() }.bengStyle(.secondary) }
         Color.clear.frame(height: 1)
             .onAppear(perform: start)
@@ -417,7 +417,7 @@ struct StepsMission: View {
     @State private var pedometer = CMPedometer()
 
     var body: some View {
-        Text(L.s("steps_instructions")).foregroundStyle(.white)
+        Text(L.s("steps_instructions")).foregroundStyle(Color.ink)
         TimeText(L.s("steps_progress", progress, mission.stepGoal), size: 40).frame(maxWidth: .infinity)
         if !available { Button(L.s("math_fallback")) { fallback() }.bengStyle(.secondary) }
         Color.clear.frame(height: 1)
@@ -458,11 +458,11 @@ struct QRMission: View {
     @State private var wrong = false
 
     var body: some View {
-        Text(L.s("qr_scan_instructions")).foregroundStyle(.white)
+        Text(L.s("qr_scan_instructions")).foregroundStyle(Color.ink)
         Button(L.s("qr_open_camera")) { scanning = true }.bengStyle()
         if wrong { Text(L.s("qr_wrong_code")).font(.footnote).foregroundStyle(Color.rose) }
         if failed {
-            Text(L.s("camera_unavailable")).foregroundStyle(.white)
+            Text(L.s("camera_unavailable")).foregroundStyle(Color.ink)
             Button(L.s("math_fallback")) { fallback() }.bengStyle(.secondary)
         }
         Color.clear.frame(height: 1)

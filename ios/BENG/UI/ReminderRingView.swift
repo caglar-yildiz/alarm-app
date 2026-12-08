@@ -12,12 +12,12 @@ struct ReminderRingView: View {
     private var reminderId: String { String(state.alarmId.dropFirst(Reminders.prefix.count)) }
     private var reminder: Reminder? { Reminders.get(reminderId) }
 
-    static let gradient = [Color(hex: 0xFFB08A), Color(hex: 0xE57A9C), Color(hex: 0x8A57C2), Color(hex: 0x2E2C6E)]
-
     var body: some View {
         let reminder = reminder
+        let palette = AppTheme.palette
+        let text = palette.reminderText
         ZStack {
-            LinearGradient(colors: Self.gradient, startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            LinearGradient(colors: palette.reminder, startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             // A soft light at the top, like the sun coming up behind the text.
             RadialGradient(colors: [Color.white.opacity(0.35), .clear], center: .top, startRadius: 10, endRadius: 360)
                 .ignoresSafeArea()
@@ -25,24 +25,24 @@ struct ReminderRingView: View {
                 Spacer(minLength: 24)
                 Image(systemName: "bell.fill")
                     .font(.system(size: 34, weight: .regular))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(text)
                     .frame(width: 84, height: 84)
-                    .background(Color.white.opacity(0.18), in: Circle())
-                    .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                    .background(text.opacity(0.18), in: Circle())
+                    .overlay(Circle().stroke(text.opacity(0.5), lineWidth: 1))
                     .accessibilityHidden(true)
                 Text(L.s("reminder_card_title").uppercased())
-                    .font(.footnote.weight(.semibold)).tracking(2).foregroundStyle(Color.white.opacity(0.85))
+                    .font(.footnote.weight(.semibold)).tracking(2).foregroundStyle(text.opacity(0.85))
                 Text(reminder?.title ?? L.s("reminder_notice_now"))
                     .font(.system(size: 38, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(text)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .lineLimit(4)
                 if let note = reminder?.note, !note.isEmpty {
-                    Text(note).font(.title3).foregroundStyle(Color.white.opacity(0.9)).multilineTextAlignment(.center).lineLimit(6)
+                    Text(note).font(.title3).foregroundStyle(text.opacity(0.9)).multilineTextAlignment(.center).lineLimit(6)
                 }
-                TimeText(L.clock(state.startedAt), size: 56).padding(.top, 6)
-                Text(L.date(Day(state.startedAt))).font(.subheadline).foregroundStyle(Color.white.opacity(0.85))
+                TimeText(L.clock(state.startedAt), size: 56, color: text).padding(.top, 6)
+                Text(L.date(Day(state.startedAt))).font(.subheadline).foregroundStyle(text.opacity(0.85))
                 Spacer(minLength: 24)
                 Button(L.s("reminder_done")) { done() }.buttonStyle(ReminderButtonStyle(filled: true))
                 Button(L.s("snooze_5")) { snooze() }.buttonStyle(ReminderButtonStyle(filled: false))
@@ -76,18 +76,20 @@ struct ReminderRingView: View {
     }
 }
 
-/// Buttons on the reminder card: a white one for Done, a glassy outline for Snooze.
+/// Buttons on the reminder card: a filled one for Done, an outline for Snooze, in the theme's reminder colors.
 private struct ReminderButtonStyle: ButtonStyle {
     var filled: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let palette = AppTheme.palette
+        let button = palette.reminderButton
+        return configuration.label
             .font(.body.weight(.semibold))
-            .foregroundStyle(filled ? Color(hex: 0x3A2A73) : .white)
+            .foregroundStyle(filled ? palette.reminderButtonText : button)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(filled ? AnyShapeStyle(Color.white.opacity(0.95)) : AnyShapeStyle(Color.white.opacity(0.16)),
-                        in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.55), lineWidth: 1))
+            .background(filled ? AnyShapeStyle(button.opacity(0.95)) : AnyShapeStyle(button.opacity(0.16)),
+                        in: RoundedRectangle(cornerRadius: palette.buttonRadius + 4, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: palette.buttonRadius + 4, style: .continuous).stroke(button.opacity(0.55), lineWidth: 1))
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }

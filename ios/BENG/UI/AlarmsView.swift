@@ -52,8 +52,8 @@ struct AlarmsView: View {
         VStack(alignment: .leading, spacing: 8) {
             let reminder = ring.alarmId.hasPrefix(Reminders.prefix)
                 ? Reminders.get(String(ring.alarmId.dropFirst(Reminders.prefix.count))) : nil
-            Text(L.s(reminder == nil ? "alarm_ringing" : "reminder_card_title")).font(.title3.weight(.semibold)).foregroundStyle(.white)
-            if let label = reminder?.title ?? AlarmStore.get(ring.alarmId)?.label, !label.isEmpty { Text(label).foregroundStyle(.white) }
+            Text(L.s(reminder == nil ? "alarm_ringing" : "reminder_card_title")).font(.title3.weight(.semibold)).foregroundStyle(Color.ink)
+            if let label = reminder?.title ?? AlarmStore.get(ring.alarmId)?.label, !label.isEmpty { Text(label).foregroundStyle(Color.ink) }
             Button(L.s("open_ringing_alarm")) { app.ringDismissed = false }.bengStyle()
         }
         .card()
@@ -67,14 +67,14 @@ struct AlarmsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L.s("next_alarm")).font(.subheadline).foregroundStyle(Color.muted)
                     Text(next == nil ? L.s("no_alarm_planned") : (!authorized ? L.s("alarm_permission_needed") : L.nextAlarm(next!)))
-                        .font(.title2.weight(.semibold)).foregroundStyle(.white)
+                        .font(.title2.weight(.semibold)).foregroundStyle(Color.ink)
                     if let summary = RemindersView.nextReminderSummary() {
                         Button { app.tab = .reminders } label: {
-                            Text(summary).font(.footnote).foregroundStyle(Color(hex: 0xD9DCF5)).lineLimit(2).multilineTextAlignment(.leading)
+                            Text(summary).font(.footnote).foregroundStyle(Color.pick(Color(hex: 0xD9DCF5), .soft)).lineLimit(2).multilineTextAlignment(.leading)
                         }
                     }
                     if authorized, let sleep = sleepNowText() {
-                        Text(sleep).font(.footnote).foregroundStyle(Color(hex: 0xC9C3F0))
+                        Text(sleep).font(.footnote).foregroundStyle(Color.pick(Color(hex: 0xC9C3F0), .soft))
                     }
                 }
                 Spacer(minLength: 4)
@@ -97,7 +97,7 @@ struct AlarmsView: View {
                     app.tool = .vacation
                 } label: {
                     Pill(text: vacation.started() ? L.s("vacation_chip_active", L.date(vacation.until)) : L.s("vacation_chip_scheduled", L.date(vacation.from)),
-                         color: Color(hex: 0xB8F0EA), fill: Color(argb: 0x403AA6A0), stroke: Color(argb: 0x883AA6A0), icon: "beach.umbrella")
+                         color: Color.pick(Color(hex: 0xB8F0EA), .mint), fill: Color(argb: 0x403AA6A0), stroke: Color(argb: 0x883AA6A0), icon: "beach.umbrella")
                 }
                 .frame(minHeight: 40)
             }
@@ -128,7 +128,7 @@ struct AlarmsView: View {
 
     private func alarmCard(_ alarm: Alarm) -> some View {
         let dateExpired = alarm.date != nil && !alarm.repeating && alarm.nextAfter(Date()) == nil
-        let color: Color = alarm.enabled ? .white : .muted
+        let color: Color = alarm.enabled ? Color.ink : .muted
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 TimeText(alarm.time.text, size: 35, color: color)
@@ -148,7 +148,7 @@ struct AlarmsView: View {
                     }
                 }))
                 .labelsHidden()
-                .tint(Color(hex: 0x6969BD))
+                .tint(Color.toggleOn)
                 .accessibilityLabel(L.s("alarm_switch_description", alarm.time.text))
                 Menu {
                     menuItems(alarm)
@@ -222,8 +222,8 @@ struct WakeConfirmations: View {
         let pending = Premium.unlocked ? WakeCheck.active().compactMap { AlarmStore.get($0.alarmId) } : []
         if !pending.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.s("wake_prompt_title")).font(.title3.weight(.semibold)).foregroundStyle(.white)
-                Text(L.s("wake_prompt_text")).font(.subheadline).foregroundStyle(Color(hex: 0xF1E6D6))
+                Text(L.s("wake_prompt_title")).font(.title3.weight(.semibold)).foregroundStyle(Color.ink)
+                Text(L.s("wake_prompt_text")).font(.subheadline).foregroundStyle(Color.pick(Color(hex: 0xF1E6D6), .soft))
                 ForEach(pending) { alarm in
                     Button(L.s("wake_confirm_for", alarm.label.isEmpty ? alarm.time.text : alarm.label)) {
                         WakeCheck.confirm(alarm.id)
@@ -252,7 +252,7 @@ struct PermissionsCard: View {
         if !isDemo && (alarmState != .authorized || !notificationsAllowed) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L.s("missing_permissions")).font(.headline).foregroundStyle(Color.gold).accessibilityAddTraits(.isHeader)
-                Text(L.s("missing_permissions_intro")).font(.subheadline).foregroundStyle(.white)
+                Text(L.s("missing_permissions_intro")).font(.subheadline).foregroundStyle(Color.ink)
                 if alarmState == .notDetermined {
                     Text(L.s("permission_exact_alarm")).font(.footnote).foregroundStyle(Color.muted)
                     Button(L.s("permission_exact_alarm_button")) {

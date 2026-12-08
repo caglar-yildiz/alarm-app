@@ -29,7 +29,7 @@ struct WeatherView: View {
                         if WeatherClient.loading || failure == nil {
                             Text(L.s("weather_loading")).foregroundStyle(Color.muted)
                         } else {
-                            Text(L.s(failure == .offline ? "weather_failed_offline" : "weather_failed")).foregroundStyle(.white)
+                            Text(L.s(failure == .offline ? "weather_failed_offline" : "weather_failed")).foregroundStyle(Color.ink)
                             Button(L.s("weather_refresh")) { refresh(force: true) }.bengStyle()
                         }
                     }
@@ -67,7 +67,7 @@ struct WeatherView: View {
             VStack(spacing: 12) {
                 if trimmed.isEmpty {
                     WeatherGlyph(sky: .partly, night: false, floating: true).frame(width: 112, height: 112)
-                    Text(L.s("weather_intro_title")).font(.title3.weight(.semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
+                    Text(L.s("weather_intro_title")).font(.title3.weight(.semibold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
                     Text(L.s("weather_intro_body")).font(.subheadline).foregroundStyle(Color.muted).multilineTextAlignment(.center)
                 }
                 TextField(L.s("weather_search_hint"), text: $query)
@@ -75,10 +75,10 @@ struct WeatherView: View {
                     .submitLabel(.search)
                     .onSubmit { searchWorldwide(trimmed) }
                     .textInputAutocapitalization(.words)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.ink)
                     .padding(12)
-                    .background(Color(argb: 0xDA11192F), in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(argb: 0x748C8CD8)))
+                    .background(Color.field, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.line))
                     .onChange(of: query) { _, value in queryChanged(value) }
             }
             .frame(maxWidth: .infinity)
@@ -119,7 +119,7 @@ struct WeatherView: View {
     private func row(_ title: String, _ subtitle: String, _ place: WeatherPlace) -> some View {
         Button { choose(place) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold)).foregroundStyle(.white)
+                Text(title).font(.body.weight(.semibold)).foregroundStyle(Color.ink)
                 if !subtitle.isEmpty { Text(subtitle).font(.footnote).foregroundStyle(Color.muted) }
             }
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
@@ -203,14 +203,15 @@ struct WeatherView: View {
                 Spacer()
                 WeatherGlyph(sky: now.sky, night: now.night, floating: true).frame(width: 112, height: 112)
             }
-            TimeText(temp, size: 78)
+            TimeText(temp, size: 78, color: .white)
             Text(now.sky.label).font(.title3.weight(.semibold)).foregroundStyle(.white)
             if let day = forecast.days.first, Int(day.max.rounded()) != Int(day.min.rounded()) {
                 Text(L.s("weather_high_low", "\(Int(day.max.rounded()))°", "\(Int(day.min.rounded()))°")).font(.subheadline)
                     .foregroundStyle(Color(hex: 0xD9DCF5))
             }
         }
-        .card(colors.map { Color(hex: $0) }, radius: 26)
+        // The sky card keeps its weather colors in every theme.
+        .modifier(GlassCard(colors: colors.map { Color(hex: $0) }, radius: 26, stroke: Color(argb: 0x748C8CD8)))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(place.name), \(temp), \(now.sky.label)")
     }
@@ -230,7 +231,7 @@ struct WeatherView: View {
         } else if worst == .clear || worst == .partly { key = "weather_tip_clear" } else { key = "weather_tip_calm" }
         return VStack(alignment: .leading, spacing: 2) {
             Text(L.s("weather_today_for")).font(.footnote.weight(.semibold)).tracking(1).foregroundStyle(Color.gold)
-            Text(L.s(key)).foregroundStyle(.white)
+            Text(L.s(key)).foregroundStyle(Color.ink)
         }
         .card([Color(argb: 0x40FFD98C), Color(argb: 0x1AFFD98C)], stroke: Color(argb: 0x80FFD98C))
     }
@@ -245,7 +246,7 @@ struct WeatherView: View {
                 let (title, value) = items[index]
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.caption).foregroundStyle(Color.muted)
-                    Text(value).font(.headline).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(value).font(.headline).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .card(radius: 18)
                 .accessibilityElement(children: .combine)
@@ -260,9 +261,9 @@ struct WeatherView: View {
                 HourlyChart(hours: forecast.hours).padding(.horizontal, 4)
             }
             .padding(.vertical, 6)
-            .background(LinearGradient(colors: [Color(argb: 0xDD242F58), Color(argb: 0xD137204F)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            .background(LinearGradient(colors: AppTheme.palette.surface, startPoint: .topLeading, endPoint: .bottomTrailing),
                         in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(argb: 0x748C8CD8)))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.line))
             .accessibilityElement()
             .accessibilityLabel(forecast.hours.map { "\(L.clock($0.time)), \(Int($0.temp.rounded()))°, \($0.sky.label)" }.joined(separator: "; "))
         }
@@ -276,16 +277,16 @@ struct WeatherView: View {
             Text(L.s("weather_days")).sectionTitle()
             VStack(spacing: 0) {
                 ForEach(Array(forecast.days.enumerated()), id: \.offset) { index, day in
-                    if index > 0 { Divider().overlay(Color(argb: 0x338C8CD8)) }
+                    if index > 0 { Divider().overlay(Color.hairline) }
                     let name = day.date == today ? L.s("weather_today") : day.date == today.adding(days: 1) ? L.s("weather_tomorrow") : L.weekday(day.date.weekday)
                     HStack(spacing: 6) {
-                        Text(name).font(.subheadline.weight(index == 0 ? .semibold : .regular)).foregroundStyle(.white).lineLimit(1)
+                        Text(name).font(.subheadline.weight(index == 0 ? .semibold : .regular)).foregroundStyle(Color.ink).lineLimit(1)
                             .frame(width: 92, alignment: .leading)
                         WeatherGlyph(sky: day.sky, night: false).frame(width: 34, height: 34)
-                        Text(day.precip >= 0.5 ? formatPrecip(day.precip) : "").font(.caption).foregroundStyle(Color(hex: 0x8FD0FF)).frame(width: 52)
+                        Text(day.precip >= 0.5 ? formatPrecip(day.precip) : "").font(.caption).foregroundStyle(Color.pick(Color(hex: 0x8FD0FF), .sky)).frame(width: 52)
                         Text("\(Int(day.min.rounded()))°").foregroundStyle(Color.muted).frame(width: 34, alignment: .trailing)
                         TemperatureRange(weekLow: weekLow, weekHigh: weekHigh, low: day.min, high: day.max).padding(.horizontal, 6)
-                        Text("\(Int(day.max.rounded()))°").fontWeight(.semibold).foregroundStyle(.white).frame(width: 34, alignment: .leading)
+                        Text("\(Int(day.max.rounded()))°").fontWeight(.semibold).foregroundStyle(Color.ink).frame(width: 34, alignment: .leading)
                     }
                     .frame(minHeight: 54)
                     .accessibilityElement(children: .ignore)

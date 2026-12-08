@@ -12,7 +12,7 @@ struct BriefingView: View {
         let now = Date()
         VStack(alignment: .leading, spacing: 10) {
             VStack(spacing: 8) {
-                Text(Self.greeting(now)).font(.title.weight(.semibold)).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+                Text(Self.greeting(now)).font(.title.weight(.semibold)).foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
                 TimeText(L.clock(now), size: 60)
                 Text(L.pattern("EEEEdMMMMy", now)).foregroundStyle(Color.muted)
                 AstralPlanet().frame(height: 96)
@@ -22,14 +22,14 @@ struct BriefingView: View {
             if let weather = Self.weatherLine() {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L.s("tab_weather")).font(.subheadline).foregroundStyle(Color.muted)
-                    Text(weather).font(.title3).foregroundStyle(.white)
+                    Text(weather).font(.title3).foregroundStyle(Color.ink)
                 }
                 .card()
             }
             let lines = [Self.streakLine(), Self.wakeLine()].compactMap { $0 }
             if !lines.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(lines, id: \.self) { Text($0).foregroundStyle(.white) }
+                    ForEach(lines, id: \.self) { Text($0).foregroundStyle(Color.ink) }
                 }
                 .card()
             }
