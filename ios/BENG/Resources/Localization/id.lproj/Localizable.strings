@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Ulangi · %@";
 "reminder_repeat_weekly" = "Mingguan";
 "reminder_repeat_yearly" = "Tahunan";
-"reminder_ring" = "Berbunyi seperti alarm";
-"reminder_ring_hint" = "Membuka layar alarm dengan suara, bukan notifikasi senyap.";
-"reminder_ring_tag" = "Berbunyi";
+"reminder_sound" = "Suara";
+"reminder_sound_short" = "Pendek";
+"reminder_sound_long" = "Panjang";
+"reminder_sound_short_hint" = "Bunyi singkat, dan pengingat memenuhi layar.";
+"reminder_sound_long_hint" = "Berbunyi sampai kamu matikan, juga di layar kunci.";
+"reminder_card_title" = "Pengingat";
+"reminder_open" = "Buka";
 "reminder_title_hint" = "Apa yang perlu diingatkan?";
 "reminder_title_required" = "Beri nama pengingat.";
 "reminder_when" = "Kapan";

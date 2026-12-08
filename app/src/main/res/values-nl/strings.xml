@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">Alleen op de dag zelf</string>
     <string name="reminder_lead_day">1 dag ervoor</string>
     <string name="reminder_lead_week">1 week ervoor</string>
-    <string name="reminder_ring">Afgaan als een wekker</string>
-    <string name="reminder_ring_hint">Opent het wekkerscherm met geluid in plaats van een stille melding.</string>
-    <string name="reminder_ring_tag">Gaat af</string>
+    <string name="reminder_sound">Geluid</string>
+    <string name="reminder_sound_short">Kort</string>
+    <string name="reminder_sound_long">Lang</string>
+    <string name="reminder_sound_hint">Op het tijdstip van de herinnering vult die het hele scherm. Kort: een korte klank. Lang: blijft klinken tot je op Klaar tikt.</string>
+    <string name="reminder_sound_long_tag">Lang geluid</string>
+    <string name="reminder_screen_label">Herinnering</string>
     <string name="reminder_delete">Herinnering verwijderen</string>
     <string name="reminder_delete_confirm">Deze herinnering verwijderen?</string>
     <string name="reminder_premium_hint">Dit is een Premium-functie. Probeer het 7 dagen gratis.</string>

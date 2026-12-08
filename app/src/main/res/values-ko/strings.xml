@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">당일에만</string>
     <string name="reminder_lead_day">1일 전</string>
     <string name="reminder_lead_week">1주 전</string>
-    <string name="reminder_ring">알람처럼 울리기</string>
-    <string name="reminder_ring_hint">조용한 알림 대신 소리와 함께 알람 화면을 엽니다.</string>
-    <string name="reminder_ring_tag">울림</string>
+    <string name="reminder_sound">소리</string>
+    <string name="reminder_sound_short">짧게</string>
+    <string name="reminder_sound_long">길게</string>
+    <string name="reminder_sound_hint">리마인더 시간이 되면 화면 전체에 표시됩니다. 짧게: 짧은 알림음이 울립니다. 길게: 완료를 누를 때까지 울립니다.</string>
+    <string name="reminder_sound_long_tag">긴 소리</string>
+    <string name="reminder_screen_label">리마인더</string>
     <string name="reminder_delete">리마인더 삭제</string>
     <string name="reminder_delete_confirm">이 리마인더를 삭제할까요?</string>
     <string name="reminder_premium_hint">프리미엄 기능입니다. 7일 동안 무료로 체험해 보세요.</string>

@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Ripeti · %@";
 "reminder_repeat_weekly" = "Ogni settimana";
 "reminder_repeat_yearly" = "Ogni anno";
-"reminder_ring" = "Suona come una sveglia";
-"reminder_ring_hint" = "Apre la schermata della sveglia con suono invece di una notifica silenziosa.";
-"reminder_ring_tag" = "Suona";
+"reminder_sound" = "Suono";
+"reminder_sound_short" = "Breve";
+"reminder_sound_long" = "Lungo";
+"reminder_sound_short_hint" = "Un breve rintocco, e il promemoria riempie lo schermo.";
+"reminder_sound_long_hint" = "Suona finché non lo spegni, anche sulla schermata di blocco.";
+"reminder_card_title" = "Promemoria";
+"reminder_open" = "Apri";
 "reminder_title_hint" = "Cosa devo ricordarti?";
 "reminder_title_required" = "Dai un nome al promemoria.";
 "reminder_when" = "Quando";

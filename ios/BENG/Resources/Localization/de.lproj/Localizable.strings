@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Wiederholen · %@";
 "reminder_repeat_weekly" = "Wöchentlich";
 "reminder_repeat_yearly" = "Jährlich";
-"reminder_ring" = "Wie ein Wecker klingeln";
-"reminder_ring_hint" = "Öffnet den Weckbildschirm mit Ton statt einer stillen Benachrichtigung.";
-"reminder_ring_tag" = "Klingelt";
+"reminder_sound" = "Ton";
+"reminder_sound_short" = "Kurz";
+"reminder_sound_long" = "Lang";
+"reminder_sound_short_hint" = "Ein kurzer Klang, und die Erinnerung füllt den Bildschirm.";
+"reminder_sound_long_hint" = "Klingelt, bis du sie ausschaltest, auch auf dem Sperrbildschirm.";
+"reminder_card_title" = "Erinnerung";
+"reminder_open" = "Öffnen";
 "reminder_title_hint" = "Woran soll ich dich erinnern?";
 "reminder_title_required" = "Gib der Erinnerung einen Namen.";
 "reminder_when" = "Wann";

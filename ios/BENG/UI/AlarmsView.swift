@@ -50,8 +50,10 @@ struct AlarmsView: View {
 
     private func ringingCard(_ ring: RingState) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L.s("alarm_ringing")).font(.title3.weight(.semibold)).foregroundStyle(.white)
-            if let label = AlarmStore.get(ring.alarmId)?.label, !label.isEmpty { Text(label).foregroundStyle(.white) }
+            let reminder = ring.alarmId.hasPrefix(Reminders.prefix)
+                ? Reminders.get(String(ring.alarmId.dropFirst(Reminders.prefix.count))) : nil
+            Text(L.s(reminder == nil ? "alarm_ringing" : "reminder_card_title")).font(.title3.weight(.semibold)).foregroundStyle(.white)
+            if let label = reminder?.title ?? AlarmStore.get(ring.alarmId)?.label, !label.isEmpty { Text(label).foregroundStyle(.white) }
             Button(L.s("open_ringing_alarm")) { app.ringDismissed = false }.bengStyle()
         }
         .card()

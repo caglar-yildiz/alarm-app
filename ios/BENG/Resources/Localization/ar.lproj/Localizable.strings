@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "التكرار · %@";
 "reminder_repeat_weekly" = "أسبوعيًا";
 "reminder_repeat_yearly" = "سنويًا";
-"reminder_ring" = "يرنّ مثل المنبّه";
-"reminder_ring_hint" = "يفتح شاشة المنبّه مع الصوت بدلًا من إشعار هادئ.";
-"reminder_ring_tag" = "يرنّ";
+"reminder_sound" = "الصوت";
+"reminder_sound_short" = "قصير";
+"reminder_sound_long" = "طويل";
+"reminder_sound_short_hint" = "نغمة قصيرة، ويملأ التذكير الشاشة.";
+"reminder_sound_long_hint" = "يرن حتى توقفه، حتى على شاشة القفل.";
+"reminder_card_title" = "تذكير";
+"reminder_open" = "فتح";
 "reminder_title_hint" = "بماذا أذكّرك؟";
 "reminder_title_required" = "أعطِ التذكير اسمًا.";
 "reminder_when" = "متى";

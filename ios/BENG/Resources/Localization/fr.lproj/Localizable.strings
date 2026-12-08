@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Répéter · %@";
 "reminder_repeat_weekly" = "Chaque semaine";
 "reminder_repeat_yearly" = "Chaque année";
-"reminder_ring" = "Sonner comme une alarme";
-"reminder_ring_hint" = "Ouvre l’écran d’alarme avec du son au lieu d’une notification discrète.";
-"reminder_ring_tag" = "Sonne";
+"reminder_sound" = "Son";
+"reminder_sound_short" = "Court";
+"reminder_sound_long" = "Long";
+"reminder_sound_short_hint" = "Un bref carillon, et le rappel occupe tout l’écran.";
+"reminder_sound_long_hint" = "Sonne jusqu’à ce que vous l’arrêtiez, même sur l’écran verrouillé.";
+"reminder_card_title" = "Rappel";
+"reminder_open" = "Ouvrir";
 "reminder_title_hint" = "De quoi dois-je te rappeler ?";
 "reminder_title_required" = "Donne un nom au rappel.";
 "reminder_when" = "Quand";

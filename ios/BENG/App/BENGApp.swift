@@ -108,7 +108,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        // A reminder's moment while BENG is open: the full-screen card instead of a banner, with the short chime.
+        if let id = notification.request.content.userInfo["reminderId"] as? String {
+            await Self.openReminder(id)
+            return [.sound, .list]
+        }
+        return [.banner, .sound, .list]
+    }
+
+    /// Shows the full-screen card of reminder [id] (it goes through the ring queue like a ringing alarm).
+    @MainActor static func openReminder(_ id: String) {
+        guard Reminders.get(id) != nil else { return }
+        RingFlow.began(Reminders.prefix + id, kind: .reminder)
+        AppModel.shared.ringDismissed = false
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
@@ -121,8 +133,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 UpcomingAlarm.skip(id, at: Date(timeIntervalSince1970: at))
             }
         default:
-            let screen = info["screen"] as? String
-            await MainActor.run { AppModel.shared.open(screen) }
+            if let id = info["reminderId"] as? String {
+                await Self.openReminder(id)
+            } else {
+                let screen = info["screen"] as? String
+                await MainActor.run { AppModel.shared.open(screen) }
+            }
         }
         await Scheduler.shared.sync()
     }
@@ -177,7 +193,13 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: Binding(get: { app.ring != nil && !app.ringDismissed }, set: { if !$0 { app.ringDismissed = true } })) {
-            if let ring = app.ring { RingView(source: .live(ring)).environmentObject(app) }
+            if let ring = app.ring {
+                if ring.alarmId.hasPrefix(Reminders.prefix) {
+                    ReminderRingView(state: ring).environmentObject(app)
+                } else {
+                    RingView(source: .live(ring)).environmentObject(app)
+                }
+            }
         }
         .sheet(item: $demoEditor) { target in AlarmEditorView(original: target.alarm).environmentObject(app) }
         .fullScreenCover(item: $demoRing) { source in RingView(source: source).environmentObject(app) }

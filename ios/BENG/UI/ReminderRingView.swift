@@ -1,0 +1,93 @@
+import SwiftUI
+
+/// The full-screen card a reminder opens at its moment: a soft dawn gradient instead of the alarm's night sky,
+/// the reminder in large type, and only "Done" and "Snooze". There is no mission.
+/// A long reminder (Premium) keeps ringing here until Done, because its system alarm stopped when it opened BENG;
+/// a short one already played its chime with the notification.
+struct ReminderRingView: View {
+    @EnvironmentObject private var app: AppModel
+    @Environment(\.dismiss) private var dismiss
+    let state: RingState
+
+    private var reminderId: String { String(state.alarmId.dropFirst(Reminders.prefix.count)) }
+    private var reminder: Reminder? { Reminders.get(reminderId) }
+
+    static let gradient = [Color(hex: 0xFFB08A), Color(hex: 0xE57A9C), Color(hex: 0x8A57C2), Color(hex: 0x2E2C6E)]
+
+    var body: some View {
+        let reminder = reminder
+        ZStack {
+            LinearGradient(colors: Self.gradient, startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            // A soft light at the top, like the sun coming up behind the text.
+            RadialGradient(colors: [Color.white.opacity(0.35), .clear], center: .top, startRadius: 10, endRadius: 360)
+                .ignoresSafeArea()
+            VStack(spacing: 14) {
+                Spacer(minLength: 24)
+                Image(systemName: "bell.fill")
+                    .font(.system(size: 34, weight: .regular))
+                    .foregroundStyle(.white)
+                    .frame(width: 84, height: 84)
+                    .background(Color.white.opacity(0.18), in: Circle())
+                    .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                    .accessibilityHidden(true)
+                Text(L.s("reminder_card_title").uppercased())
+                    .font(.footnote.weight(.semibold)).tracking(2).foregroundStyle(Color.white.opacity(0.85))
+                Text(reminder?.title ?? L.s("reminder_notice_now"))
+                    .font(.system(size: 38, weight: .bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(4)
+                if let note = reminder?.note, !note.isEmpty {
+                    Text(note).font(.title3).foregroundStyle(Color.white.opacity(0.9)).multilineTextAlignment(.center).lineLimit(6)
+                }
+                TimeText(L.clock(state.startedAt), size: 56).padding(.top, 6)
+                Text(L.date(Day(state.startedAt))).font(.subheadline).foregroundStyle(Color.white.opacity(0.85))
+                Spacer(minLength: 24)
+                Button(L.s("reminder_done")) { done() }.buttonStyle(ReminderButtonStyle(filled: true))
+                Button(L.s("snooze_5")) { snooze() }.buttonStyle(ReminderButtonStyle(filled: false))
+            }
+            .padding(.horizontal, 28)
+            .padding(.bottom, 24)
+        }
+        .interactiveDismissDisabled(true)
+        .onAppear(perform: start)
+        .onDisappear { AlarmAudio.shared.stop() }
+    }
+
+    private func start() {
+        guard reminder?.sound == .long, Premium.unlocked, !AlarmAudio.shared.playing else { return }
+        // Same 30-minute cap as a ringing alarm (RingStore.maxAge).
+        AlarmAudio.shared.play(tone: BuiltInTone.all[0].id, crescendo: false, limit: RingStore.maxAge, vibrate: true)
+    }
+
+    private func done() {
+        AlarmAudio.shared.stop()
+        RingFlow.finish(state.alarmId, startedAt: state.startedAt, retry: false)
+        Scheduler.request()
+        dismiss()
+    }
+
+    private func snooze() {
+        AlarmAudio.shared.stop()
+        RingFlow.snooze(state.alarmId)
+        Scheduler.request()
+        dismiss()
+    }
+}
+
+/// Buttons on the reminder card: a white one for Done, a glassy outline for Snooze.
+private struct ReminderButtonStyle: ButtonStyle {
+    var filled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(filled ? Color(hex: 0x3A2A73) : .white)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(filled ? AnyShapeStyle(Color.white.opacity(0.95)) : AnyShapeStyle(Color.white.opacity(0.16)),
+                        in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.55), lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}

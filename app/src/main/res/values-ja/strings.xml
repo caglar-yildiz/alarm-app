@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">当日のみ</string>
     <string name="reminder_lead_day">1日前</string>
     <string name="reminder_lead_week">1週間前</string>
-    <string name="reminder_ring">アラームのように鳴らす</string>
-    <string name="reminder_ring_hint">静かな通知ではなく、音付きのアラーム画面を開きます。</string>
-    <string name="reminder_ring_tag">鳴る</string>
+    <string name="reminder_sound">サウンド</string>
+    <string name="reminder_sound_short">短い</string>
+    <string name="reminder_sound_long">長い</string>
+    <string name="reminder_sound_hint">リマインダーの時刻になると画面全体に表示されます。短い：短いチャイムが鳴ります。長い：「完了」をタップするまで鳴り続けます。</string>
+    <string name="reminder_sound_long_tag">長いサウンド</string>
+    <string name="reminder_screen_label">リマインダー</string>
     <string name="reminder_delete">リマインダーを削除</string>
     <string name="reminder_delete_confirm">このリマインダーを削除しますか？</string>
     <string name="reminder_premium_hint">これはプレミアム機能です。7日間無料でお試しいただけます。</string>

@@ -21,8 +21,17 @@ struct ReminderNotice: Hashable {
     var snoozed = false
 }
 
+/// How a reminder sounds when its moment comes. Either way the reminder opens BENG's full-screen reminder card.
+/// - short: a brief chime once, through a time-sensitive notification (free).
+/// - long: rings until it is stopped, through a system alarm that takes the lock screen (Premium).
+enum ReminderSound: String, Codable, CaseIterable {
+    case short, long
+
+    var labelKey: String { self == .short ? "reminder_sound_short" : "reminder_sound_long" }
+}
+
 /// A reminder the user sets like an alarm. [leadDays] adds an early heads-up (1 or 7 days before, Premium);
-/// [ring] makes it ring like an alarm instead of posting a notification (Premium).
+/// [sound] chooses a short chime or a long ring (Premium).
 struct Reminder: Codable, Identifiable, Hashable {
     var id: String = UUID().uuidString
     var title: String
@@ -32,7 +41,7 @@ struct Reminder: Codable, Identifiable, Hashable {
     var repeatRule: ReminderRepeat = .once
     var days: Set<Int> = []
     var leadDays = 0
-    var ring = false
+    var sound: ReminderSound = .short
     var enabled = true
     var snoozeAt: Date?
 
@@ -99,6 +108,35 @@ struct Reminder: Codable, Identifiable, Hashable {
     func nextEvent(_ now: Date) -> Date? {
         guard enabled else { return nil }
         return occurrences(from: Day(now)).map { $0.at(time) }.first { $0 > now }
+    }
+}
+
+extension Reminder {
+    enum CodingKeys: String, CodingKey {
+        case id, title, note, date, time, repeatRule, days, leadDays, sound, enabled, snoozeAt
+    }
+
+    /// Reminders saved before the sound choice only had "ring" (true = rang like an alarm, now the long sound).
+    private enum LegacyKeys: String, CodingKey { case ring }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        title = try c.decode(String.self, forKey: .title)
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        date = try c.decode(Day.self, forKey: .date)
+        time = try c.decode(ClockTime.self, forKey: .time)
+        repeatRule = try c.decodeIfPresent(ReminderRepeat.self, forKey: .repeatRule) ?? .once
+        days = try c.decodeIfPresent(Set<Int>.self, forKey: .days) ?? []
+        leadDays = try c.decodeIfPresent(Int.self, forKey: .leadDays) ?? 0
+        if let sound = try? c.decodeIfPresent(ReminderSound.self, forKey: .sound) {
+            self.sound = sound
+        } else {
+            let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+            sound = (try? legacy.decodeIfPresent(Bool.self, forKey: .ring)) == true ? .long : .short
+        }
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        snoozeAt = try c.decodeIfPresent(Date.self, forKey: .snoozeAt)
     }
 }
 

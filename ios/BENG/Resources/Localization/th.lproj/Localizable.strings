@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "ทำซ้ำ · %@";
 "reminder_repeat_weekly" = "ทุกสัปดาห์";
 "reminder_repeat_yearly" = "ทุกปี";
-"reminder_ring" = "ดังเหมือนนาฬิกาปลุก";
-"reminder_ring_hint" = "เปิดหน้าจอปลุกพร้อมเสียงแทนการแจ้งเตือนแบบเงียบ";
-"reminder_ring_tag" = "มีเสียง";
+"reminder_sound" = "เสียง";
+"reminder_sound_short" = "สั้น";
+"reminder_sound_long" = "ยาว";
+"reminder_sound_short_hint" = "เสียงกริ่งสั้นๆ และการเตือนจะแสดงเต็มหน้าจอ";
+"reminder_sound_long_hint" = "ดังจนกว่าคุณจะปิด รวมถึงบนหน้าจอล็อก";
+"reminder_card_title" = "การเตือน";
+"reminder_open" = "เปิด";
 "reminder_title_hint" = "ให้เตือนเรื่องอะไร?";
 "reminder_title_required" = "ตั้งชื่อการแจ้งเตือน";
 "reminder_when" = "เมื่อไร";

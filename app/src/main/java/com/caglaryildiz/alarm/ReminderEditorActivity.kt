@@ -12,13 +12,12 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Switch
 import android.widget.Toast
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
-/** Creates or edits a reminder: what, when, how often, an early heads-up and whether it rings. */
+/** Creates or edits a reminder: what, when, how often, an early heads-up and how its full-screen moment sounds. */
 class ReminderEditorActivity : AlarmScreen() {
     private val reminders by lazy { Reminders(this) }
     private val premium get() = PremiumAccess(this).unlocked
@@ -28,14 +27,14 @@ class ReminderEditorActivity : AlarmScreen() {
     private var repeat = ReminderRepeat.ONCE
     private var days: Set<Int> = emptySet()
     private var leadDays = 0
-    private var ring = false
+    private var sound = ReminderSound.SHORT
     private lateinit var titleInput: EditText
     private lateinit var noteInput: EditText
     private lateinit var dateButton: Button
     private lateinit var timeButton: Button
     private lateinit var repeatButton: Button
     private lateinit var leadButton: Button
-    private lateinit var ringSwitch: Switch
+    private lateinit var soundButtons: Map<ReminderSound, Button>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,7 +52,7 @@ class ReminderEditorActivity : AlarmScreen() {
         repeat = savedInstanceState?.getString("repeat")?.let(ReminderRepeat::valueOf) ?: start.repeat
         days = savedInstanceState?.getIntArray("days")?.toSet() ?: start.days
         leadDays = savedInstanceState?.getInt("leadDays") ?: start.leadDays
-        ring = savedInstanceState?.getBoolean("ring") ?: start.ring
+        sound = savedInstanceState?.getString("sound")?.let(ReminderSound::valueOf) ?: start.sound
 
         layout(getString(if (original == null) R.string.reminder_new else R.string.reminder_edit))
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -74,20 +73,23 @@ class ReminderEditorActivity : AlarmScreen() {
 
         val extras = section(getString(R.string.reminder_extras))
         leadButton = button("", extras, primary = false, action = ::pickLead)
-        ringSwitch = Switch(this).apply {
-            textSize = 16f
-            setTextColor(android.graphics.Color.WHITE)
-            stylePlanetToggle()
-            minHeight = dp(52)
-            setOnCheckedChangeListener { view, on ->
-                if (on && !premium) {
-                    view.isChecked = false
-                    askPremium()
-                } else ring = on
+        label(getString(R.string.reminder_sound), 15f, extras, bold = true).setPadding(0, dp(10), 0, 0)
+        val soundRow = LinearLayout(this).apply { isBaselineAligned = false }
+        extras.addView(soundRow)
+        soundButtons = ReminderSound.entries.associateWith { option ->
+            button("", soundRow, primary = false) {
+                if (option == ReminderSound.LONG && !premium) askPremium() else {
+                    sound = option
+                    update()
+                }
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    topMargin = dp(6)
+                    if (option == ReminderSound.SHORT) marginEnd = dp(6)
+                }
             }
         }
-        extras.addView(ringSwitch, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        label(getString(R.string.reminder_ring_hint), 12.5f, extras, color = mutedColor).setPadding(0, 0, 0, 0)
+        label(getString(R.string.reminder_sound_hint), 12.5f, extras, color = mutedColor)
 
         button(getString(R.string.save), action = ::save)
         button(getString(R.string.cancel), primary = false) { finish() }
@@ -136,9 +138,18 @@ class ReminderEditorActivity : AlarmScreen() {
         })
         leadButton.text = getString(R.string.reminder_lead_value, lead) + if (premium) "" else "  ✦"
         leadButton.visibility = if (repeat == ReminderRepeat.DAILY) android.view.View.GONE else android.view.View.VISIBLE
-        val ringTitle = getString(R.string.reminder_ring)
-        ringSwitch.text = if (premium) ringTitle else "$ringTitle  ✦"
-        ringSwitch.isChecked = ring && premium
+        val chosen = if (sound == ReminderSound.LONG && premium) ReminderSound.LONG else ReminderSound.SHORT
+        soundButtons.forEach { (option, view) ->
+            val name = getString(option.labelRes)
+            view.text = if (option == ReminderSound.LONG && !premium) "$name  ✦" else name
+            val selected = option == chosen
+            view.isSelected = selected
+            view.background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x35FFFFFF),
+                if (selected) glass(0xFF9BDFFF.toInt(), 0xFFC3A0FC.toInt(), 18) else glass(0xA6253152.toInt(), 0xA42F2149.toInt(), 18),
+                null)
+            view.setTextColor(if (selected) midnight else accentColor)
+        }
     }
 
     private fun pickDate() {
@@ -245,7 +256,7 @@ class ReminderEditorActivity : AlarmScreen() {
             repeat = repeat,
             days = if (repeat == ReminderRepeat.WEEKLY) days.ifEmpty { setOf(date.dayOfWeek.value) } else emptySet(),
             leadDays = if (premium && repeat != ReminderRepeat.DAILY) leadDays else 0,
-            ring = ring && premium,
+            sound = if (sound == ReminderSound.LONG && premium) ReminderSound.LONG else ReminderSound.SHORT,
             enabled = true,
             snoozeAt = 0
         )
@@ -267,6 +278,6 @@ class ReminderEditorActivity : AlarmScreen() {
         outState.putString("repeat", repeat.name)
         outState.putIntArray("days", days.toIntArray())
         outState.putInt("leadDays", leadDays)
-        outState.putBoolean("ring", ring)
+        outState.putString("sound", sound.name)
     }
 }

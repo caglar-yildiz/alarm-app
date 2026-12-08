@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">Yalnızca o gün</string>
     <string name="reminder_lead_day">1 gün önce</string>
     <string name="reminder_lead_week">1 hafta önce</string>
-    <string name="reminder_ring">Alarm gibi çalsın</string>
-    <string name="reminder_ring_hint">Sessiz bildirim yerine sesli alarm ekranını açar.</string>
-    <string name="reminder_ring_tag">Çalar</string>
+    <string name="reminder_sound">Ses</string>
+    <string name="reminder_sound_short">Kısa</string>
+    <string name="reminder_sound_long">Uzun</string>
+    <string name="reminder_sound_hint">Hatırlatıcının saatinde ekranın tamamını kaplar. Kısa: kısa bir zil sesi çalar. Uzun: Tamamlandı\'ya basana kadar çalar.</string>
+    <string name="reminder_sound_long_tag">Uzun ses</string>
+    <string name="reminder_screen_label">Hatırlatıcı</string>
     <string name="reminder_delete">Hatırlatıcıyı sil</string>
     <string name="reminder_delete_confirm">Bu hatırlatıcı silinsin mi?</string>
     <string name="reminder_premium_hint">Bu bir Premium özellik. 7 gün ücretsiz deneyebilirsin.</string>

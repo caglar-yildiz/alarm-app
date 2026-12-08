@@ -78,6 +78,9 @@ struct RingView: View {
     @Environment(\.scenePhase) private var phase
     @StateObject private var session: RingSession
     @State private var toast: String?
+    /// While the keyboard is up (math answer, typed phrase) the header shrinks to one line and the mission
+    /// moves to the top, so the problem and its field stay above the keyboard.
+    @State private var keyboard = false
     private let keepAlive = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     init(source: RingSource) {
@@ -85,15 +88,32 @@ struct RingView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            header
-            VStack(alignment: .leading, spacing: 10) { mission }.card()
-            if !session.preview {
-                Button(L.s("snooze_5")) { snooze() }.bengStyle(.secondary)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    if keyboard { compactHeader } else { header }
+                    VStack(alignment: .leading, spacing: 10) { mission }.card().id("mission")
+                    if !session.preview {
+                        Button(L.s("snooze_5")) { snooze() }.bengStyle(.secondary)
+                    }
+                    if let toast { Text(toast).font(.subheadline).foregroundStyle(Color.gold).frame(maxWidth: .infinity) }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            if let toast { Text(toast).font(.subheadline).foregroundStyle(Color.gold).frame(maxWidth: .infinity) }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Starfield())
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                withAnimation(.easeOut(duration: 0.25)) { keyboard = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("mission", anchor: .top) }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                withAnimation(.easeOut(duration: 0.25)) { keyboard = false }
+            }
         }
-        .screen()
         .interactiveDismissDisabled(!session.preview)
         .onAppear(perform: start)
         .onDisappear { AlarmAudio.shared.stop() }
@@ -114,6 +134,19 @@ struct RingView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .card()
+    }
+
+    /// The header while typing: one line with the title, label and time, instead of the planet and big clock.
+    private var compactHeader: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L.s(session.preview && !isDemo ? "preview" : "alarm_ringing")).font(.headline).foregroundStyle(.white)
+                if !session.label.isEmpty { Text(session.label).font(.subheadline).foregroundStyle(Color.muted).lineLimit(1) }
+            }
+            Spacer(minLength: 8)
+            TimeText(L.clock(session.startedAt), size: 28)
+        }
         .card()
     }
 
@@ -317,14 +350,18 @@ struct TypingMission: View {
         TextField(L.s("typing_hint"), text: $text)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .submitLabel(.done)
+            .onSubmit(check)
             .foregroundStyle(.white)
             .padding(12)
             .background(Color(argb: 0xDA11192F), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(wrong ? Color.rose : Color(argb: 0x748C8CD8)))
         if wrong { Text(L.s("typing_wrong")).font(.footnote).foregroundStyle(Color.rose) }
-        Button(L.s("typing_check")) {
-            if mission.type(text) { done() } else { wrong = true }
-        }.bengStyle()
+        Button(L.s("typing_check"), action: check).bengStyle()
+    }
+
+    private func check() {
+        if mission.type(text) { done() } else { wrong = true }
     }
 }
 

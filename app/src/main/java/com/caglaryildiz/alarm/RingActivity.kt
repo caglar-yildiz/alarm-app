@@ -7,7 +7,9 @@ import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.LinearLayout
 
@@ -29,6 +31,10 @@ open class RingActivity : AlarmScreen() {
     private var scannerOpen = false
     /** Set once this screen turned the alarm off, so the briefing opens when the service confirms it. */
     private var dismissSent = false
+    /** Parts of the header that step aside while the keyboard is up, so the mission stays in view. */
+    private val roomyViews = mutableListOf<View>()
+    private var headerTime: android.widget.TextView? = null
+    private var missionCard: LinearLayout? = null
     private val onRingChanged: () -> Unit = {
         if (isPreview && RingService.active != null) {
             stopPreviewSound()
@@ -116,13 +122,21 @@ open class RingActivity : AlarmScreen() {
             finish()
             return
         }
+        roomyViews.clear()
+        if (ring.reminder && !isPreview) {
+            headerTime = null
+            missionCard = null
+            showReminder(ring)
+            return
+        }
         layout(getString(R.string.app_name))
+        roomyViews += panel.getChildAt(0)
         val header = card()
         label(getString(if (isPreview) R.string.preview else R.string.alarm_ringing), 22f, header, bold = true).gravity = Gravity.CENTER
         if (ring.label.isNotBlank()) label(ring.label, 16f, header, color = mutedColor).gravity = Gravity.CENTER
-        if (ring.resumed) label(getString(R.string.ring_resumed), 14f, header, color = mutedColor).gravity = Gravity.CENTER
-        timeLabel(ring.startedAt.format(clockFormat), 60f, header).gravity = Gravity.CENTER
-        header.addView(AstralPlanet(this), LinearLayout.LayoutParams(-1, dp(112)))
+        if (ring.resumed) roomyViews += label(getString(R.string.ring_resumed), 14f, header, color = mutedColor).apply { gravity = Gravity.CENTER }
+        headerTime = timeLabel(ring.startedAt.format(clockFormat), 60f, header).apply { gravity = Gravity.CENTER }
+        roomyViews += AstralPlanet(this).also { header.addView(it, LinearLayout.LayoutParams(-1, dp(112))) }
         if (isPreview) {
             label(getString(R.string.preview_note), 14f, header, color = mutedColor)
             button(getString(R.string.preview_close), header, primary = false) {
@@ -131,6 +145,7 @@ open class RingActivity : AlarmScreen() {
             }
         }
         val controls = card()
+        missionCard = controls
         val mission = ring.math
         val extra = ring.extra
         if (extra != null) {
@@ -143,6 +158,7 @@ open class RingActivity : AlarmScreen() {
             val answer = EditText(this).apply {
                 hint = getString(R.string.math_answer)
                 inputType = InputType.TYPE_CLASS_NUMBER
+                imeOptions = EditorInfo.IME_ACTION_DONE
                 styleInput(this)
                 controls.addView(this)
             }
@@ -153,15 +169,58 @@ open class RingActivity : AlarmScreen() {
                 answer.error = null
             }
             showQuestion()
-            button(getString(R.string.math_check), controls) {
+            val check = button(getString(R.string.math_check), controls) {
                 when (mission.submit(answer.text.toString().toIntOrNull())) {
                     MathResult.INCORRECT -> answer.error = getString(R.string.try_again)
                     MathResult.NEXT -> showQuestion()
                     MathResult.COMPLETE -> send(RingService.DISMISS, ring)
                 }
             }
+            // The keyboard's own Done key checks the answer, so the question stays in view.
+            answer.setOnEditorActionListener { _, action, _ -> (action == EditorInfo.IME_ACTION_DONE).also { if (it) check.performClick() } }
         }
         if (!isPreview && Alarms(this).canSchedule()) button(getString(R.string.snooze_5), controls, primary = false) { send(RingService.SNOOZE, ring) }
+        if (keyboardVisible) onKeyboardChanged(true)
+    }
+
+    /**
+     * While the keyboard is up for the math or typing mission, the title, the planet and the large clock step
+     * aside and the mission card moves to the top, so the question and the answer field stay above the keyboard.
+     */
+    override fun onKeyboardChanged(visible: Boolean) {
+        roomyViews.forEach { it.visibility = if (visible) View.GONE else View.VISIBLE }
+        headerTime?.textSize = if (visible) 30f else 60f
+        if (visible) missionCard?.let(::scrollTo)
+    }
+
+    /**
+     * A reminder's moment: a full-screen dawn gradient with the reminder itself, instead of the alarm screen.
+     * No mission; Done or snooze ends it.
+     */
+    private fun showReminder(ring: Ring) {
+        layout()
+        (panel.parent as? View)?.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF1B1A4E.toInt(), 0xFF4A3591.toInt(), 0xFF9A5BA8.toInt(), 0xFFE7929A.toInt()))
+        fun centered(view: android.widget.TextView) = view.apply { gravity = Gravity.CENTER }
+        panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
+        iconBadge(R.drawable.ic_reminder, panel, size = 76, from = 0x55FFFFFF, to = 0x22FFFFFF).apply {
+            (layoutParams as LinearLayout.LayoutParams).gravity = Gravity.CENTER_HORIZONTAL
+        }
+        centered(label(getString(R.string.reminder_screen_label), 15f, color = 0xFFE9E2FF.toInt())).apply {
+            letterSpacing = .14f
+            setAllCaps(true)
+            setPadding(0, dp(14), 0, 0)
+        }
+        centered(timeLabel(ring.startedAt.format(clockFormat), 72f))
+        centered(label(ring.label, 32f, bold = true)).apply {
+            accessibilityHeading()
+            setPadding(0, dp(8), 0, dp(4))
+        }
+        if (ring.note.isNotBlank()) centered(label(ring.note, 18f, color = 0xFFF3ECFF.toInt()))
+        panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1.4f))
+        button(getString(R.string.reminder_done)) { send(RingService.DISMISS, ring) }
+        if (Alarms(this).canSchedule()) button(getString(R.string.snooze_5), primary = false) { send(RingService.SNOOZE, ring) }
     }
 
     private fun shapeName(shape: Int) = getString(ShapeMission.nameRes[shape])
@@ -263,13 +322,15 @@ open class RingActivity : AlarmScreen() {
                 val input = EditText(this).apply {
                     hint = getString(R.string.typing_hint)
                     setSingleLine()
+                    imeOptions = EditorInfo.IME_ACTION_DONE
                     styleInput(this)
                     controls.addView(this)
                 }
-                button(getString(R.string.typing_check), controls) {
+                val check = button(getString(R.string.typing_check), controls) {
                     if (mission.type(input.text.toString())) send(RingService.DISMISS, ring)
                     else input.error = getString(R.string.typing_wrong)
                 }
+                input.setOnEditorActionListener { _, action, _ -> (action == EditorInfo.IME_ACTION_DONE).also { if (it) check.performClick() } }
             }
             AlarmTask.SHAKE -> showShakeMission(ring, mission, controls)
             AlarmTask.STEPS -> showStepMission(ring, mission, controls)

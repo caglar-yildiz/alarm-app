@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Tekrar · %@";
 "reminder_repeat_weekly" = "Haftalık";
 "reminder_repeat_yearly" = "Yıllık";
-"reminder_ring" = "Alarm gibi çalsın";
-"reminder_ring_hint" = "Sessiz bildirim yerine sesli alarm ekranını açar.";
-"reminder_ring_tag" = "Çalar";
+"reminder_sound" = "Ses";
+"reminder_sound_short" = "Kısa";
+"reminder_sound_long" = "Uzun";
+"reminder_sound_short_hint" = "Kısa bir zil sesi çalar, hatırlatıcı ekranı kaplar.";
+"reminder_sound_long_hint" = "Sen kapatana kadar çalar, kilit ekranında da.";
+"reminder_card_title" = "Hatırlatıcı";
+"reminder_open" = "Aç";
 "reminder_title_hint" = "Neyi hatırlatayım?";
 "reminder_title_required" = "Hatırlatıcıya bir ad ver.";
 "reminder_when" = "Ne zaman";

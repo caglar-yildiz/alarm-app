@@ -35,16 +35,33 @@ internal data class Ring(
     val retry: Boolean = false,
     val token: String = UUID.randomUUID().toString(),
     val startedAt: LocalTime = LocalTime.now(),
-    val startedMs: Long = System.currentTimeMillis()
-)
+    val startedMs: Long = System.currentTimeMillis(),
+    /** A reminder's note, shown on its full-screen reminder screen. */
+    val note: String = "",
+    /** A reminder with the short sound: a brief chime, then the screen stays without sound. */
+    val shortSound: Boolean = false
+) {
+    /** A reminder taking the screen, not an alarm: no mission, no wake check, its own screen. */
+    val reminder get() = id.startsWith(Reminders.REMINDER_PREFIX)
+}
 
 class RingService : Service() {
     private val queue = ArrayDeque<Ring>()
     private val handler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
     private val timeout = Runnable {
-        active?.takeIf { !it.id.startsWith(Reminders.REMINDER_PREFIX) }?.let { WakeStats(this).missed(it.id, it.retry) }
+        active?.let {
+            // An unanswered reminder stays in the notifications, so it is not lost.
+            if (it.reminder) Reminders(this).missed(it.id.removePrefix(Reminders.REMINDER_PREFIX))
+            else WakeStats(this).missed(it.id, it.retry)
+        }
         advance()
+    }
+    /** Ends the short reminder chime; the reminder screen stays. */
+    private val chimeEnd = Runnable {
+        stopCrescendo()
+        player?.release()
+        player = null
     }
     /**
      * While an alarm rings and its screen is not showing, keeps bringing the screen back. Opening it directly
@@ -100,6 +117,8 @@ class RingService : Service() {
                 if (intent.getStringExtra("token") != ring.token) return START_NOT_STICKY
                 if (intent.action == SCREEN_LEFT) {
                     handler.removeCallbacks(reclaim)
+                    // A quiet reminder doesn't chase the user around the phone; its notification stays.
+                    if (ring.shortSound) return START_NOT_STICKY
                     handler.postDelayed(reclaim, RECLAIM_DELAY)
                     return START_NOT_STICKY
                 }
@@ -157,8 +176,11 @@ class RingService : Service() {
                     rawTone
                 }
                 val crescendo = intent.getBooleanExtra("crescendo", true)
-                val ring = Ring(id, math, extra, intent.getStringExtra("label").orEmpty(), tone, crescendo, resumed,
-                    retry = intent.getBooleanExtra(EXTRA_RETRY, false))
+                val shortSound = intent.getBooleanExtra(EXTRA_SHORT_SOUND, false)
+                val ring = Ring(id, math, extra, intent.getStringExtra("label").orEmpty(),
+                    if (shortSound) BuiltInTones.toUri(BuiltInTones.list.first { it.id == "beng_bell" }) else tone,
+                    crescendo && !shortSound, resumed, retry = intent.getBooleanExtra(EXTRA_RETRY, false),
+                    note = intent.getStringExtra(EXTRA_NOTE).orEmpty(), shortSound = shortSound)
                 if (active == null) show(ring) else {
                     queue.addLast(ring)
                     saveRecord()
@@ -185,8 +207,14 @@ class RingService : Service() {
         }
         handler.removeCallbacks(watchdog)
         watchdog.run()
-        lockAlarmVolume()
-        play(ring.tone, ring.crescendo)
+        if (ring.shortSound) {
+            // The chime plays at the user's own alarm volume and stops by itself.
+            play(ring.tone, crescendo = false)
+            handler.postDelayed(chimeEnd, SHORT_SOUND_MS)
+        } else {
+            lockAlarmVolume()
+            play(ring.tone, ring.crescendo)
+        }
         handler.postDelayed(timeout, 10 * 60_000L)
         notifyScreen()
         // The notification alone is only a banner on a phone that is in use, and nothing at all once the user
@@ -233,7 +261,8 @@ class RingService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(ring.label.ifBlank { getString(R.string.alarm_ringing) })
-            .setContentText(getString(R.string.notification_ringing_text))
+            .setContentText(if (ring.reminder) ring.note.ifBlank { getString(R.string.reminder_notice_now) }
+                else getString(R.string.notification_ringing_text))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -339,6 +368,7 @@ class RingService : Service() {
 
     private fun advance() {
         handler.removeCallbacks(timeout)
+        handler.removeCallbacks(chimeEnd)
         handler.removeCallbacks(reclaim)
         stopCrescendo()
         player?.release()
@@ -362,6 +392,7 @@ class RingService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(timeout)
+        handler.removeCallbacks(chimeEnd)
         handler.removeCallbacks(reclaim)
         // Destroyed while an alarm still rings: the watchdog stays set and rings it again shortly.
         handler.removeCallbacks(watchdog)
@@ -393,6 +424,9 @@ class RingService : Service() {
         internal const val SCREEN_SHOWN = "com.caglaryildiz.alarm.RING_SCREEN_SHOWN"
         internal const val EXTRA_RESUMED = "resumed"
         internal const val EXTRA_RETRY = "retry"
+        internal const val EXTRA_NOTE = "note"
+        internal const val EXTRA_SHORT_SOUND = "shortSound"
+        private const val SHORT_SOUND_MS = 4_500L
         internal const val DISMISS = "com.caglaryildiz.alarm.DISMISS"
         internal const val SNOOZE = "com.caglaryildiz.alarm.SNOOZE_RING"
         internal var active: Ring? = null

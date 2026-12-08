@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "重複 · %@";
 "reminder_repeat_weekly" = "每週";
 "reminder_repeat_yearly" = "每年";
-"reminder_ring" = "像鬧鐘一樣響";
-"reminder_ring_hint" = "開啟有聲音的鬧鐘畫面，而不是安靜的通知。";
-"reminder_ring_tag" = "會響";
+"reminder_sound" = "聲音";
+"reminder_sound_short" = "短";
+"reminder_sound_long" = "長";
+"reminder_sound_short_hint" = "響起短暫提示音，提醒會佔滿整個螢幕。";
+"reminder_sound_long_hint" = "持續響鈴直到你關閉，鎖定畫面上也會響。";
+"reminder_card_title" = "提醒";
+"reminder_open" = "打開";
 "reminder_title_hint" = "要提醒你什麼？";
 "reminder_title_required" = "請為提醒命名。";
 "reminder_when" = "時間";

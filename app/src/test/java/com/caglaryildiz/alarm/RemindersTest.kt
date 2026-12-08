@@ -54,8 +54,15 @@ class RemindersTest {
 
     @Test fun remindersSurviveJsonRoundTrip() {
         val reminder = Reminder(title = "Pay \"bills\"", note = "Electricity", date = LocalDate.parse("2026-12-01"),
-            time = LocalTime.of(7, 5), repeat = ReminderRepeat.WEEKLY, days = setOf(2, 5), leadDays = 1, ring = true)
+            time = LocalTime.of(7, 5), repeat = ReminderRepeat.WEEKLY, days = setOf(2, 5), leadDays = 1, sound = ReminderSound.LONG)
         assertEquals(reminder, Reminders.fromJson(org.json.JSONObject(Reminders.toJson(reminder).toString())))
+    }
+
+    @Test fun oldRingingRemindersGetTheLongSound() {
+        fun saved(ring: Boolean) = org.json.JSONObject().put("id", "a").put("title", "Old").put("date", "2026-12-01")
+            .put("time", "09:00").put("ring", ring)
+        assertEquals(ReminderSound.LONG, Reminders.fromJson(saved(true))?.sound)
+        assertEquals(ReminderSound.SHORT, Reminders.fromJson(saved(false))?.sound)
     }
 }
 

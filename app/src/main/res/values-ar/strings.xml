@@ -339,9 +339,12 @@
     <string name="reminder_lead_none">في اليوم نفسه فقط</string>
     <string name="reminder_lead_day">قبل يوم</string>
     <string name="reminder_lead_week">قبل أسبوع</string>
-    <string name="reminder_ring">يرنّ مثل المنبّه</string>
-    <string name="reminder_ring_hint">يفتح شاشة المنبّه مع الصوت بدلًا من إشعار هادئ.</string>
-    <string name="reminder_ring_tag">يرنّ</string>
+    <string name="reminder_sound">الصوت</string>
+    <string name="reminder_sound_short">قصير</string>
+    <string name="reminder_sound_long">طويل</string>
+    <string name="reminder_sound_hint">في وقت التذكير يملأ الشاشة بالكامل. قصير: نغمة قصيرة. طويل: يرن حتى تنقر على تم.</string>
+    <string name="reminder_sound_long_tag">صوت طويل</string>
+    <string name="reminder_screen_label">تذكير</string>
     <string name="reminder_delete">حذف التذكير</string>
     <string name="reminder_delete_confirm">حذف هذا التذكير؟</string>
     <string name="reminder_premium_hint">هذه ميزة بريميوم. جرّبها مجانًا لمدة 7 أيام.</string>
