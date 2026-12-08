@@ -155,6 +155,19 @@ def main(submit):
                 "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version["id"]}}}}}, allow=(409,))
     if "error" in item:
         print("The version was already in the review submission.")
+    # The first subscriptions go to review together with their group's version.
+    for group in call("GET", f"/apps/{app}/subscriptionGroups?limit=50")["data"]:
+        for group_version in call("GET", f"/subscriptionGroups/{group['id']}/versions?limit=10")["data"]:
+            if group_version["attributes"].get("state") != "PREPARE_FOR_SUBMISSION":
+                continue
+            result = call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+                          "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": review["id"]}},
+                          "subscriptionGroupVersion": {"data": {"type": "subscriptionGroupVersions",
+                                                                "id": group_version["id"]}}}}}, allow=(409, 422))
+            if "error" in result and "already" not in result["detail"].lower():
+                sys.exit(f"Could not add the subscription group '{group['attributes']['referenceName']}' to the review; "
+                         "nothing was submitted: " + result["detail"])
+            print(f"Subscription group '{group['attributes']['referenceName']}' added to the review.")
     done = call("PATCH", f"/reviewSubmissions/{review['id']}", {"data": {"type": "reviewSubmissions",
                 "id": review["id"], "attributes": {"submitted": True}}})["data"]
     print(f"Submitted for App Review: {done['attributes'].get('state')}. Apple emails when the review starts and ends; "
