@@ -154,7 +154,8 @@ actor Scheduler {
                                       relative: nil, title: L.s("wake_prompt_title"), alarmId: alarm.id, kind: .wake,
                                       tone: BuiltInTone.playable(alarm.tone), mission: RingFlow.effectiveTask(alarm) != .noTask))
             }
-            for reminder in Reminders.all() where reminder.ring {
+            // Long reminders ring through a system alarm; short ones are a notification (syncNotifications).
+            for reminder in Reminders.all() where reminder.sound == .long {
                 for notice in reminder.notices(after: now).filter({ !$0.early }).prefix(5) {
                     result.append(Planned(key: "rm|\(reminder.id)|\(Int(notice.at.timeIntervalSince1970))|\(reminder.title)",
                                           date: notice.at, relative: nil, title: reminder.title,
@@ -183,9 +184,16 @@ actor Scheduler {
 
     static func configuration(_ id: UUID, _ plan: Planned) -> AlarmManager.AlarmConfiguration<BengAlarmData> {
         let stop = AlarmButton(text: text(L.s("ios_stop")), textColor: .white, systemImageName: "stop.circle")
-        let secondary = plan.mission
-            ? AlarmButton(text: text(L.s("ios_open_mission")), textColor: .black, systemImageName: "puzzlepiece.extension")
-            : AlarmButton(text: text(L.s("ios_snooze")), textColor: .black, systemImageName: "zzz")
+        // A long reminder's second button opens BENG's full-screen reminder card, which keeps ringing until Done.
+        let opens = plan.mission || plan.kind == .reminder
+        let secondary: AlarmButton
+        if plan.kind == .reminder {
+            secondary = AlarmButton(text: text(L.s("reminder_open")), textColor: .black, systemImageName: "bell")
+        } else if plan.mission {
+            secondary = AlarmButton(text: text(L.s("ios_open_mission")), textColor: .black, systemImageName: "puzzlepiece.extension")
+        } else {
+            secondary = AlarmButton(text: text(L.s("ios_snooze")), textColor: .black, systemImageName: "zzz")
+        }
         let alert = AlarmPresentation.Alert(title: text(plan.title), stopButton: stop, secondaryButton: secondary,
                                             secondaryButtonBehavior: .custom)
         let attributes = AlarmAttributes(presentation: AlarmPresentation(alert: alert),
@@ -200,7 +208,7 @@ actor Scheduler {
             schedule = .fixed(plan.date ?? Date())
         }
         let secondaryIntent: any LiveActivityIntent
-        if plan.mission {
+        if opens {
             secondaryIntent = BengMissionIntent(alarmKitID: id.uuidString, alarmID: plan.alarmId, kind: plan.kind.rawValue)
         } else {
             secondaryIntent = BengSnoozeIntent(alarmKitID: id.uuidString, alarmID: plan.alarmId, kind: plan.kind.rawValue)
@@ -276,15 +284,17 @@ actor Scheduler {
         for reminder in Reminders.all() {
             for notice in reminder.notices(after: now).prefix(8) {
                 if notice.early && !premium { continue }
-                if reminder.ring && premium && !notice.early { continue }
+                if reminder.sound == .long && premium && !notice.early { continue }
                 let body: String
                 if notice.early {
                     body = L.s(reminder.leadDays == 1 ? "reminder_notice_tomorrow" : "reminder_notice_week", reminder.title)
                 } else {
                     body = reminder.note.isEmpty ? L.s("reminder_notice_now") : reminder.note
                 }
+                // The moment itself opens the full-screen reminder card; early heads-ups open the list.
+                let info = notice.early ? ["screen": "reminders"] : ["screen": "reminder", "reminderId": reminder.id]
                 add("reminder.\(reminder.id).\(Int(notice.at.timeIntervalSince1970))", notice.at, reminder.title, body,
-                    info: ["screen": "reminders"], level: .timeSensitive)
+                    info: info, level: .timeSensitive)
             }
         }
         for notice in Holidays.notices(now) {

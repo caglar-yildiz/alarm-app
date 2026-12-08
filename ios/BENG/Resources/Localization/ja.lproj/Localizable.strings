@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "繰り返し · %@";
 "reminder_repeat_weekly" = "毎週";
 "reminder_repeat_yearly" = "毎年";
-"reminder_ring" = "アラームのように鳴らす";
-"reminder_ring_hint" = "静かな通知ではなく、音付きのアラーム画面を開きます。";
-"reminder_ring_tag" = "鳴る";
+"reminder_sound" = "サウンド";
+"reminder_sound_short" = "短め";
+"reminder_sound_long" = "長め";
+"reminder_sound_short_hint" = "短いチャイムが鳴り、リマインダーが画面いっぱいに表示されます。";
+"reminder_sound_long_hint" = "止めるまで鳴り続けます。ロック画面でも鳴ります。";
+"reminder_card_title" = "リマインダー";
+"reminder_open" = "開く";
 "reminder_title_hint" = "何をお知らせしますか？";
 "reminder_title_required" = "リマインダーに名前を付けてください。";
 "reminder_when" = "日時";

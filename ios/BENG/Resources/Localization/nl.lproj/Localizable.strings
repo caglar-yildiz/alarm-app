@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Herhalen · %@";
 "reminder_repeat_weekly" = "Wekelijks";
 "reminder_repeat_yearly" = "Jaarlijks";
-"reminder_ring" = "Afgaan als een wekker";
-"reminder_ring_hint" = "Opent het wekkerscherm met geluid in plaats van een stille melding.";
-"reminder_ring_tag" = "Gaat af";
+"reminder_sound" = "Geluid";
+"reminder_sound_short" = "Kort";
+"reminder_sound_long" = "Lang";
+"reminder_sound_short_hint" = "Een korte klank, en de herinnering vult het scherm.";
+"reminder_sound_long_hint" = "Gaat af tot je het uitzet, ook op het toegangsscherm.";
+"reminder_card_title" = "Herinnering";
+"reminder_open" = "Open";
 "reminder_title_hint" = "Waaraan moet ik je herinneren?";
 "reminder_title_required" = "Geef de herinnering een naam.";
 "reminder_when" = "Wanneer";

@@ -135,7 +135,9 @@ struct RemindersView: View {
             HStack(spacing: 6) {
                 Pill(text: Self.repeatText(reminder))
                 if reminder.leadDays > 0 { Pill(text: L.s(reminder.leadDays == 1 ? "reminder_lead_day" : "reminder_lead_week")) }
-                if reminder.ring { Pill(text: L.s("reminder_ring_tag"), color: .gold, fill: Color(argb: 0x30FFD98C), stroke: Color(argb: 0x88FFD98C)) }
+                if reminder.sound == .long {
+                    Pill(text: L.s("reminder_sound_long"), color: .gold, fill: Color(argb: 0x30FFD98C), stroke: Color(argb: 0x88FFD98C), icon: "bell.and.waves.left.and.right")
+                }
             }
             if !reminder.note.isEmpty {
                 Text(reminder.note).font(.footnote).foregroundStyle(Color(hex: 0xD9DCF5)).lineLimit(2)
@@ -318,10 +320,13 @@ struct ReminderEditorView: View {
                             if premium { sheet = .lead } else { askPremium() }
                         }.bengStyle(.secondary)
                     }
-                    BengToggle(title: L.s("reminder_ring"), locked: !premium, isOn: Binding(get: { draft.ring && premium }, set: { on in
-                        if on && !premium { askPremium() } else { draft.ring = on }
-                    }))
-                    Text(L.s("reminder_ring_hint")).font(.caption).foregroundStyle(Color.muted)
+                    Text(L.s("reminder_sound")).font(.subheadline).foregroundStyle(Color.muted).padding(.top, 4)
+                    ChoiceRow(values: ReminderSound.allCases, selected: premium ? draft.sound : .short, columns: 2,
+                              label: { L.s($0.labelKey) + ($0 == .long && !premium ? "  ✦" : "") }) { sound in
+                        if sound == .long && !premium { askPremium() } else { draft.sound = sound }
+                    }
+                    Text(L.s(premium && draft.sound == .long ? "reminder_sound_long_hint" : "reminder_sound_short_hint"))
+                        .font(.caption).foregroundStyle(Color.muted)
                 }
                 .card()
                 if let message { Text(message).font(.subheadline).foregroundStyle(Color.rose).frame(maxWidth: .infinity) }
@@ -407,7 +412,7 @@ struct ReminderEditorView: View {
         reminder.note = reminder.note.trimmingCharacters(in: .whitespacesAndNewlines)
         reminder.days = reminder.repeatRule == .weekly ? (reminder.days.isEmpty ? [reminder.date.weekday] : reminder.days) : []
         reminder.leadDays = premium && reminder.repeatRule != .daily ? reminder.leadDays : 0
-        reminder.ring = reminder.ring && premium
+        if !premium { reminder.sound = .short }
         reminder.enabled = true
         reminder.snoozeAt = nil
         guard reminder.nextEvent(Date()) != nil else {

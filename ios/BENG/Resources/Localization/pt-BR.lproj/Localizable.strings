@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Repetir · %@";
 "reminder_repeat_weekly" = "Semanal";
 "reminder_repeat_yearly" = "Anual";
-"reminder_ring" = "Tocar como alarme";
-"reminder_ring_hint" = "Abre a tela de alarme com som em vez de uma notificação silenciosa.";
-"reminder_ring_tag" = "Toca";
+"reminder_sound" = "Som";
+"reminder_sound_short" = "Curto";
+"reminder_sound_long" = "Longo";
+"reminder_sound_short_hint" = "Um toque breve, e o lembrete ocupa a tela toda.";
+"reminder_sound_long_hint" = "Toca até você desligar, também na tela bloqueada.";
+"reminder_card_title" = "Lembrete";
+"reminder_open" = "Abrir";
 "reminder_title_hint" = "Do que devo te lembrar?";
 "reminder_title_required" = "Dê um nome ao lembrete.";
 "reminder_when" = "Quando";

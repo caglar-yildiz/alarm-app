@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "반복 · %@";
 "reminder_repeat_weekly" = "매주";
 "reminder_repeat_yearly" = "매년";
-"reminder_ring" = "알람처럼 울리기";
-"reminder_ring_hint" = "조용한 알림 대신 소리와 함께 알람 화면을 엽니다.";
-"reminder_ring_tag" = "울림";
+"reminder_sound" = "소리";
+"reminder_sound_short" = "짧게";
+"reminder_sound_long" = "길게";
+"reminder_sound_short_hint" = "짧은 알림음과 함께 리마인더가 전체 화면으로 표시됩니다.";
+"reminder_sound_long_hint" = "끌 때까지 울립니다. 잠금 화면에서도 울립니다.";
+"reminder_card_title" = "리마인더";
+"reminder_open" = "열기";
 "reminder_title_hint" = "무엇을 알려 드릴까요?";
 "reminder_title_required" = "리마인더 이름을 입력하세요.";
 "reminder_when" = "언제";

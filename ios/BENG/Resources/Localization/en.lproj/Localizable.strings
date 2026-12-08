@@ -274,9 +274,13 @@
 "reminder_repeat_value" = "Repeat · %@";
 "reminder_repeat_weekly" = "Weekly";
 "reminder_repeat_yearly" = "Yearly";
-"reminder_ring" = "Ring like an alarm";
-"reminder_ring_hint" = "Opens the alarm screen with sound instead of a quiet notification.";
-"reminder_ring_tag" = "Rings";
+"reminder_sound" = "Sound";
+"reminder_sound_short" = "Short";
+"reminder_sound_long" = "Long";
+"reminder_sound_short_hint" = "A short chime, and the reminder fills the screen.";
+"reminder_sound_long_hint" = "Rings until you turn it off, on the lock screen too.";
+"reminder_card_title" = "Reminder";
+"reminder_open" = "Open";
 "reminder_title_hint" = "What should I remind you of?";
 "reminder_title_required" = "Give the reminder a name.";
 "reminder_when" = "When";

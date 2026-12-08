@@ -211,6 +211,20 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(reminder.nextEvent(at("2026-11-18", 19)), at("2026-11-23", 18))
     }
 
+    func testOldRingingRemindersBecomeLong() throws {
+        let reminder = Reminder(title: "Pills", date: Day(iso: "2026-12-03")!, time: ClockTime(hour: 9, minute: 0))
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(reminder)) as? [String: Any])
+        XCTAssertEqual(json["sound"] as? String, "short")
+        json["sound"] = nil
+        json["ring"] = true
+        let old = try JSONDecoder().decode(Reminder.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(old.sound, .long)
+        json["ring"] = nil
+        let plain = try JSONDecoder().decode(Reminder.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(plain.sound, .short)
+        XCTAssertEqual(plain.title, "Pills")
+    }
+
     func testHolidaysAreMergedAndCorrected() throws {
         let holidays = try HolidayParser.parse(resource("nager_tr_2027"))
         let kurban = try XCTUnwrap(holidays.first { $0.name == "Eid al-Adha" })

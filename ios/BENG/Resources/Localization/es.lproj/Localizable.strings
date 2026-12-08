@@ -273,9 +273,13 @@
 "reminder_repeat_value" = "Repetir · %@";
 "reminder_repeat_weekly" = "Semanal";
 "reminder_repeat_yearly" = "Anual";
-"reminder_ring" = "Sonar como una alarma";
-"reminder_ring_hint" = "Abre la pantalla de alarma con sonido en lugar de una notificación silenciosa.";
-"reminder_ring_tag" = "Suena";
+"reminder_sound" = "Sonido";
+"reminder_sound_short" = "Corto";
+"reminder_sound_long" = "Largo";
+"reminder_sound_short_hint" = "Un tono breve, y el recordatorio ocupa toda la pantalla.";
+"reminder_sound_long_hint" = "Suena hasta que lo apagues, también en la pantalla bloqueada.";
+"reminder_card_title" = "Recordatorio";
+"reminder_open" = "Abrir";
 "reminder_title_hint" = "¿Qué quieres que te recuerde?";
 "reminder_title_required" = "Ponle un nombre al recordatorio.";
 "reminder_when" = "Cuándo";
