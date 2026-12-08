@@ -489,3 +489,7 @@
 "widget_set" = "Alarm disetel untuk %@";
 "widget_soon" = "Alarm %ld mnt lagi";
 "widget_soon_label" = "Alarm cepat";
+"theme_title" = "Tema";
+"theme_astral_description" = "Langit malam yang pekat, tampilan asli";
+"theme_safak_description" = "Hangat dan cerah, cahaya pagi";
+"theme_kutup_description" = "Sederhana, sejuk, dan tegas";

@@ -154,7 +154,8 @@ internal class OrbitTimeView(
         if (outer <= 0f) return
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = density
-        paint.color = 0x70626EBC
+        val theme = BengTheme.current
+        paint.color = theme.dialLine
         canvas.drawCircle(centerX, centerY, outer, paint)
         canvas.drawCircle(centerX, centerY, innerRadius, paint)
         canvas.drawCircle(centerX, centerY, outer * 1.13f, paint)
@@ -168,15 +169,15 @@ internal class OrbitTimeView(
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f * density
         paint.strokeCap = Paint.Cap.ROUND
-        paint.color = 0xB09BDFFF.toInt()
+        paint.color = theme.dialHand
         canvas.drawLine(centerX, centerY, x, y, paint)
         paint.style = Paint.Style.FILL
         paint.shader = RadialGradient(x, y, 26f * density,
-            intArrayOf(0xA6B3A8FF.toInt(), 0x00B3A8FF), null, Shader.TileMode.CLAMP)
+            intArrayOf(theme.dialGlow, theme.dialGlow and 0x00FFFFFF), null, Shader.TileMode.CLAMP)
         canvas.drawCircle(x, y, 26f * density, paint)
         val bubble = 15f * density
         paint.shader = LinearGradient(x - bubble, y - bubble, x + bubble, y + bubble,
-            0xFF9BDFFF.toInt(), 0xFFC3A0FC.toInt(), Shader.TileMode.CLAMP)
+            theme.primaryFrom, theme.primaryTo, Shader.TileMode.CLAMP)
         canvas.drawCircle(x, y, bubble, paint)
         paint.shader = null
 
@@ -186,7 +187,7 @@ internal class OrbitTimeView(
                     number(canvas, "%02d".format(java.util.Locale.ROOT, minute), minute, 60, outer, minute == selected)
                 } else {
                     val (tickX, tickY) = point(minute, 60, outer)
-                    paint.color = if (minute == selected) midnight else 0x876CA7F1.toInt()
+                    paint.color = if (minute == selected) midnight else theme.dialTick
                     canvas.drawCircle(tickX, tickY, if (minute == selected) 3f * density else density, paint)
                 }
             }
@@ -196,7 +197,7 @@ internal class OrbitTimeView(
                 number(canvas, (hour + 12).toString(), hour, 12, innerRadius, time.hour == hour + 12)
             }
         }
-        paint.color = 0xFFD6D9FF.toInt()
+        paint.color = theme.dialCenter
         canvas.drawCircle(centerX, centerY, 3f * density, paint)
     }
 
@@ -204,7 +205,7 @@ internal class OrbitTimeView(
         val (x, y) = point(index, count, radius)
         paint.textSize = (if (selected) 14f else 13f) * density
         // Dark text on the light selected bubble, light text elsewhere.
-        paint.color = if (selected) midnight else 0xFFF2F2FF.toInt()
+        paint.color = if (selected) midnight else BengTheme.current.dialText
         canvas.drawText(text, x, y - (paint.ascent() + paint.descent()) / 2f, paint)
     }
 

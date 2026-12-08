@@ -60,6 +60,7 @@ struct ToolsView: View {
                 }
             } else {
                 Text(L.s("tools_subtitle")).foregroundStyle(Color.muted)
+                ThemePicker()
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(Tool.allCases) { tool in tile(tool) }
                 }
@@ -82,7 +83,7 @@ struct ToolsView: View {
         } label: {
             VStack(spacing: 6) {
                 IconBadge(symbol: Self.symbol(tool), size: 60, colors: Self.colors(tool))
-                Text(Self.title(tool)).font(.headline).foregroundStyle(.white).multilineTextAlignment(.center).padding(.top, 6)
+                Text(Self.title(tool)).font(.headline).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding(.top, 6)
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
                     Text(status(tool)).font(.footnote).foregroundStyle(Color.muted).multilineTextAlignment(.center).lineLimit(2)
                 }
@@ -90,9 +91,9 @@ struct ToolsView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 168)
             .padding(.horizontal, 8)
-            .background(LinearGradient(colors: [Color(argb: 0xDD242F58), Color(argb: 0xD137204F)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            .background(LinearGradient(colors: AppTheme.palette.surface, startPoint: .topLeading, endPoint: .bottomTrailing),
                         in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color(argb: 0x748C8CD8)))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.line))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(Self.title(tool)), \(status(tool))")
@@ -128,6 +129,58 @@ struct ToolsView: View {
     }
 }
 
+/// The look of the app: Astral (the original night sky), Şafak or Kutup. Free for everyone, applied at once.
+struct ThemePicker: View {
+    @EnvironmentObject private var app: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L.s("theme_title")).font(.headline).foregroundStyle(Color.ink).accessibilityAddTraits(.isHeader)
+            ForEach(AppTheme.allCases) { theme in
+                let selected = theme == app.theme
+                Button {
+                    app.theme = theme
+                } label: {
+                    HStack(spacing: 12) {
+                        swatch(theme)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(theme.name).font(.body.weight(.semibold)).foregroundStyle(Color.ink)
+                            Text(L.s(theme.descriptionKey)).font(.footnote).foregroundStyle(Color.muted)
+                        }
+                        Spacer(minLength: 8)
+                        if selected {
+                            Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Color.accent)
+                        }
+                    }
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 56)
+                    .background(selected ? AppTheme.palette.tint[0] : Color.clear,
+                                in: RoundedRectangle(cornerRadius: AppTheme.palette.buttonRadius, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .card()
+    }
+
+    /// A small preview of the theme: its background with its accent on top.
+    private func swatch(_ theme: AppTheme) -> some View {
+        let palette = theme.palette
+        return ZStack {
+            Circle().fill(palette.background)
+            Circle().fill(LinearGradient(colors: palette.badge, startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 18, height: 18)
+        }
+        .frame(width: 40, height: 40)
+        .overlay(Circle().stroke(Color.line, lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+}
+
 struct StopwatchTool: View {
     @EnvironmentObject private var app: AppModel
 
@@ -158,7 +211,7 @@ struct CountdownsTool: View {
         if timers.isEmpty { Text(L.s("countdown_empty")).foregroundStyle(Color.muted).card() }
         ForEach(timers) { timer in
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(formatDuration(timer.duration)) · \(L.s(statusKey(timer)))").font(.headline).foregroundStyle(.white)
+                Text("\(formatDuration(timer.duration)) · \(L.s(statusKey(timer)))").font(.headline).foregroundStyle(Color.ink)
                 TimelineView(.periodic(from: .now, by: 0.25)) { context in
                     let remaining = timer.remaining(at: context.date)
                     TimeText(formatDuration(remaining.rounded(.up)), size: 36).frame(maxWidth: .infinity)
@@ -242,10 +295,10 @@ struct AddCountdownSheet: View {
     private func field(_ title: String, _ text: Binding<String>) -> some View {
         TextField(title, text: text)
             .keyboardType(.numberPad)
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.ink)
             .padding(12)
-            .background(Color(argb: 0xDA11192F), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(argb: 0x748C8CD8)))
+            .background(Color.field, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.line))
     }
 
     private func start() {
@@ -279,7 +332,7 @@ struct WakeCheckTool: View {
             HStack(spacing: 14) {
                 IconBadge(symbol: "alarm.waves.left.and.right", size: 60, colors: ToolsView.colors(.wake))
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(L.s("wake_headline")).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                    Text(L.s("wake_headline")).font(.title3.weight(.semibold)).foregroundStyle(Color.ink)
                     if !unlocked { Pill.premium() } else if WakeCheck.enabled { Pill.on(L.s("wake_status_on", WakeCheck.delay)) } else {
                         Pill(text: L.s("wake_status_off"))
                     }
@@ -290,12 +343,12 @@ struct WakeCheckTool: View {
         .card()
         WakeConfirmations()
         VStack(alignment: .leading, spacing: 10) {
-            Text(L.s("wake_how_title")).font(.headline).foregroundStyle(.white)
+            Text(L.s("wake_how_title")).font(.headline).foregroundStyle(Color.ink)
             ForEach(Array([L.s("wake_step_1"), L.s("wake_step_2", WakeCheck.delay), L.s("wake_step_3")].enumerated()), id: \.offset) { index, text in
                 HStack(spacing: 12) {
                     Text("\(index + 1)").font(.subheadline.weight(.semibold)).foregroundStyle(Color.midnight)
                         .frame(width: 28, height: 28).background(accentGradient, in: Circle())
-                    Text(text).foregroundStyle(.white)
+                    Text(text).foregroundStyle(Color.ink)
                 }
             }
         }
@@ -361,16 +414,16 @@ struct StatsTool: View {
         .card()
         if stats.total > 0 {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.s("stats_week")).font(.headline).foregroundStyle(.white)
+                Text(L.s("stats_week")).font(.headline).foregroundStyle(Color.ink)
                 HStack {
                     ForEach(stats.week.indices, id: \.self) { index in
                         let (day, result) = stats.week[index]
                         VStack(spacing: 4) {
                             Text(L.weekday(day.weekday, short: true)).font(.caption).foregroundStyle(Color.muted)
                             Text(result == .onTime ? "✓" : result == .late ? "✕" : "–")
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.ink)
                                 .frame(width: 32, height: 32)
-                                .background(result == .onTime ? Color(hex: 0x3A8A64) : result == .late ? Color(hex: 0x8A3A55) : Color.white.opacity(0.25), in: Circle())
+                                .background(result == .onTime ? Color(hex: 0x3A8A64) : result == .late ? Color(hex: 0x8A3A55) : Color.pick(Color.white.opacity(0.25), .line), in: Circle())
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
@@ -381,11 +434,11 @@ struct StatsTool: View {
             }
             .card()
             VStack(alignment: .leading, spacing: 6) {
-                Text(L.s("stats_month")).font(.headline).foregroundStyle(.white)
-                Text(L.s("stats_on_time_rate", stats.onTimeDays, stats.alarmDays)).foregroundStyle(.white)
-                Text(L.p("stats_snoozes", stats.snoozes)).foregroundStyle(.white)
+                Text(L.s("stats_month")).font(.headline).foregroundStyle(Color.ink)
+                Text(L.s("stats_on_time_rate", stats.onTimeDays, stats.alarmDays)).foregroundStyle(Color.ink)
+                Text(L.p("stats_snoozes", stats.snoozes)).foregroundStyle(Color.ink)
                 if let seconds = stats.averageSeconds {
-                    Text(L.s("stats_average", String(format: "%d:%02d", seconds / 60, seconds % 60))).foregroundStyle(.white)
+                    Text(L.s("stats_average", String(format: "%d:%02d", seconds / 60, seconds % 60))).foregroundStyle(Color.ink)
                 }
                 Text(L.s("stats_how")).font(.footnote).foregroundStyle(Color.muted)
                 Text(L.s("stats_private")).font(.footnote).foregroundStyle(Color.muted)
@@ -403,13 +456,13 @@ struct BedtimeTool: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
                 IconBadge(symbol: "bed.double", size: 60, colors: ToolsView.colors(.bedtime))
-                Text(L.s("bedtime_headline")).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Text(L.s("bedtime_headline")).font(.title3.weight(.semibold)).foregroundStyle(Color.ink)
             }
             Text(L.s("bedtime_description")).font(.subheadline).foregroundStyle(Color.muted)
             if let next = Bedtime.nextAlarm() {
                 let minutes = Int(next.timeIntervalSinceNow / 60)
                 if (60...16 * 60).contains(minutes) {
-                    Text(L.s("bedtime_sleep_now", L.sleepDuration(minutes))).font(.footnote).foregroundStyle(Color(hex: 0xC9C3F0))
+                    Text(L.s("bedtime_sleep_now", L.sleepDuration(minutes))).font(.footnote).foregroundStyle(Color.pick(Color(hex: 0xC9C3F0), .soft))
                 }
             }
         }
@@ -458,7 +511,7 @@ struct VacationTool: View {
         VStack(alignment: .leading, spacing: 8) {
             if let current = AlarmStore.vacation {
                 Text(current.started() ? L.s("vacation_active", L.date(current.until))
-                     : L.s("vacation_scheduled", L.date(current.from), L.date(current.until))).foregroundStyle(.white)
+                     : L.s("vacation_scheduled", L.date(current.from), L.date(current.until))).foregroundStyle(Color.ink)
                 Button(L.s("vacation_end")) {
                     AlarmStore.setVacation(nil)
                     Scheduler.request()

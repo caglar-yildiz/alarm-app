@@ -489,3 +489,7 @@
 "widget_set" = "Alarm %@ için kuruldu";
 "widget_soon" = "%ld dk sonra alarm";
 "widget_soon_label" = "Hızlı alarm";
+"theme_title" = "Tema";
+"theme_astral_description" = "Derin gece göğü, ilk görünüm";
+"theme_safak_description" = "Sıcak ve aydınlık, sabah ışığı";
+"theme_kutup_description" = "Sade, serin ve keskin";

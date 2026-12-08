@@ -533,4 +533,8 @@
     <string name="vacation_start_value">Primer día: %s</string>
     <string name="vacation_end_value">Último día: %s</string>
     <string name="vacation_turn_on">Activar el modo vacaciones</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_astral_description">Cielo nocturno profundo, el aspecto original</string>
+    <string name="theme_safak_description">Cálido y luminoso, luz de la mañana</string>
+    <string name="theme_kutup_description">Sencillo, fresco y nítido</string>
 </resources>

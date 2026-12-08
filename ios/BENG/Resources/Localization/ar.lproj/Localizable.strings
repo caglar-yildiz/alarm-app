@@ -489,3 +489,7 @@
 "widget_set" = "تم ضبط المنبّه على %@";
 "widget_soon" = "منبّه بعد %ld د";
 "widget_soon_label" = "منبّه سريع";
+"theme_title" = "المظهر";
+"theme_astral_description" = "سماء ليل عميقة، المظهر الأصلي";
+"theme_safak_description" = "دافئ ومشرق، ضوء الصباح";
+"theme_kutup_description" = "بسيط وبارد وحاد";

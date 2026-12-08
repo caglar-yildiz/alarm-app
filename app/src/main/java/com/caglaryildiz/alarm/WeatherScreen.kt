@@ -115,8 +115,8 @@ abstract class WeatherScreen : PremiumScreen() {
             setText(weatherQuery)
             setSelection(text.length)
             hint = getString(R.string.weather_search_hint)
-            setHintTextColor(0x99C0C4E1.toInt())
-            setTextColor(android.graphics.Color.WHITE)
+            setHintTextColor(if (palette.light) palette.hint else 0x99C0C4E1.toInt())
+            setTextColor(inkColor)
             setSingleLine()
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
@@ -179,7 +179,7 @@ abstract class WeatherScreen : PremiumScreen() {
         }
         if (local.isNotEmpty() || world.isNotEmpty()) {
             val list = column().apply {
-                background = glass(0xDD242F58.toInt(), 0xD137204F.toInt(), 20)
+                background = glass(palette.cardFrom, palette.cardTo, 20)
                 setPadding(dp(6), dp(6), dp(6), dp(6))
             }
             box.addView(list, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
@@ -282,7 +282,8 @@ abstract class WeatherScreen : PremiumScreen() {
         hero.addView(top, LinearLayout.LayoutParams(-1, -2))
         val heading = column()
         top.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
-        label(place.name, 22f, heading, bold = true).apply {
+        // The hero is a sky in every theme, so its text stays light.
+        label(place.name, 22f, heading, bold = true, color = android.graphics.Color.WHITE).apply {
             setPadding(0, dp(2), 0, 0)
             maxLines = 2
             accessibilityHeading()
@@ -294,12 +295,12 @@ abstract class WeatherScreen : PremiumScreen() {
             LinearLayout.LayoutParams(dp(112), dp(112)).apply { marginStart = dp(8) })
 
         val temp = "${now.temp.roundToInt()}°"
-        timeLabel(temp, 78f, hero).apply {
+        timeLabel(temp, 78f, hero, color = android.graphics.Color.WHITE).apply {
             includeFontPadding = false
             setPadding(0, 0, 0, 0)
         }
         val condition = getString(now.sky.labelRes)
-        label(condition, 19f, hero, bold = true).setPadding(0, dp(4), 0, dp(2))
+        label(condition, 19f, hero, bold = true, color = android.graphics.Color.WHITE).setPadding(0, dp(4), 0, dp(2))
         forecast.days.firstOrNull()?.takeIf { it.max.roundToInt() != it.min.roundToInt() }?.let { day ->
             label(getString(R.string.weather_high_low, "${day.max.roundToInt()}°", "${day.min.roundToInt()}°"),
                 14.5f, hero, color = 0xFFD9DCF5.toInt())
@@ -350,7 +351,7 @@ abstract class WeatherScreen : PremiumScreen() {
         )
         stats.forEachIndexed { index, (title, value) ->
             val tile = column().apply {
-                background = glass(0xDD242F58.toInt(), 0xD137204F.toInt(), 18)
+                background = glass(palette.cardFrom, palette.cardTo, 18)
                 setPadding(dp(12), dp(10), dp(12), dp(12))
                 contentDescription = "$title, $value"
             }
@@ -400,7 +401,7 @@ abstract class WeatherScreen : PremiumScreen() {
         val weekHigh = days.maxOf { it.max }
         val today = LocalDate.now()
         days.forEachIndexed { index, day ->
-            if (index > 0) list.addView(View(this).apply { setBackgroundColor(0x338C8CD8) },
+            if (index > 0) list.addView(View(this).apply { setBackgroundColor(if (palette.light) palette.stroke else 0x338C8CD8) },
                 LinearLayout.LayoutParams(-1, dp(1)))
             val name = when (day.date) {
                 today -> getString(R.string.weather_today)
@@ -414,10 +415,10 @@ abstract class WeatherScreen : PremiumScreen() {
                     getString(R.string.weather_high_low, "${day.max.roundToInt()}°", "${day.min.roundToInt()}°")
             }
             list.addView(row, LinearLayout.LayoutParams(-1, -2))
-            row.addView(dayText(name, 15.5f, android.graphics.Color.WHITE, bold = index == 0),
+            row.addView(dayText(name, 15.5f, inkColor, bold = index == 0),
                 LinearLayout.LayoutParams(dp(92), -2))
             row.addView(WeatherGlyph(this, day.sky, night = false), LinearLayout.LayoutParams(dp(34), dp(34)))
-            row.addView(dayText(if (day.precip >= 0.5) formatPrecip(day.precip) else "", 12f, 0xFF8FD0FF.toInt()).apply {
+            row.addView(dayText(if (day.precip >= 0.5) formatPrecip(day.precip) else "", 12f, if (palette.light) palette.info else 0xFF8FD0FF.toInt()).apply {
                 gravity = Gravity.CENTER
             }, LinearLayout.LayoutParams(dp(58), -2))
             row.addView(dayText("${day.min.roundToInt()}°", 15f, mutedColor).apply { gravity = Gravity.END },
@@ -427,7 +428,7 @@ abstract class WeatherScreen : PremiumScreen() {
                     marginStart = dp(10)
                     marginEnd = dp(10)
                 })
-            row.addView(dayText("${day.max.roundToInt()}°", 15f, android.graphics.Color.WHITE, bold = true),
+            row.addView(dayText("${day.max.roundToInt()}°", 15f, inkColor, bold = true),
                 LinearLayout.LayoutParams(dp(34), -2))
         }
     }

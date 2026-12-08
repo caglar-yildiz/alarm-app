@@ -34,10 +34,15 @@ import java.time.format.DateTimeFormatter
 
 internal val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
 
-internal val midnight = 0xFF0B1021.toInt()
-internal val mutedColor = 0xFFC0C4E1.toInt()
-internal val accentColor = 0xFFC5BAFF.toInt()
-internal val goldColor = 0xFFFFD98C.toInt()
+// The colors below follow the theme picked in Tools (Theme.kt); Astral's are the original values.
+/** Text on primary buttons and other light, accent-filled shapes. */
+internal val midnight get() = BengTheme.current.primaryText
+internal val mutedColor get() = BengTheme.current.muted
+internal val accentColor get() = BengTheme.current.accent
+internal val goldColor get() = BengTheme.current.gold
+/** Main text color: white on Astral, dark on the light themes. */
+internal val inkColor get() = BengTheme.current.text
+internal val palette get() = BengTheme.current
 
 abstract class AlarmScreen : Activity() {
     protected lateinit var panel: LinearLayout
@@ -48,6 +53,40 @@ abstract class AlarmScreen : Activity() {
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
+    /** The theme this screen was built with; a screen built with another one is recreated on resume. */
+    private var builtWith: ThemeId? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val theme = BengTheme.load(this)
+        builtWith = theme.id
+        setTheme(theme.style)
+        super.onCreate(savedInstanceState)
+        applySystemBars(theme)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (builtWith != null && builtWith != BengTheme.current.id) recreate()
+    }
+
+    /** Dark status and navigation bar icons on the light themes. */
+    @Suppress("DEPRECATION")
+    private fun applySystemBars(theme: Palette) {
+        if (!theme.light) return
+        if (Build.VERSION.SDK_INT >= 30) {
+            val bars = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(bars, bars)
+        } else {
+            var flags = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            if (Build.VERSION.SDK_INT >= 27) flags = flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            window.decorView.systemUiVisibility = flags
+        }
+    }
+
+    /** The dialog style for the theme in use. */
+    protected val dialogTheme get() = BengTheme.current.dialogStyle
+
     protected fun layout(
         title: String? = null,
         footer: View? = null,
@@ -57,7 +96,7 @@ abstract class AlarmScreen : Activity() {
         val previousScroll = if (resetScroll) 0 else scroll?.scrollY ?: 0
         panel = column()
         val container = ScrollView(this).apply {
-            background = Starfield()
+            background = if (palette.stars) Starfield() else android.graphics.drawable.ColorDrawable(palette.background)
             isFillViewport = true
             clipToPadding = false
             addView(panel)
@@ -71,7 +110,7 @@ abstract class AlarmScreen : Activity() {
             setContentView(container)
         } else {
             val root = column().apply {
-                setBackgroundColor(midnight)
+                setBackgroundColor(palette.background)
                 addView(container, LinearLayout.LayoutParams(-1, 0, 1f))
                 addView(footer)
             }
@@ -99,6 +138,7 @@ abstract class AlarmScreen : Activity() {
         if (title == null) return
         label(title, 32f, bold = true).apply {
             accessibilityHeading()
+            typeface = palette.headline
             if (title == getString(R.string.app_name)) {
                 setTextColor(accentColor)
                 letterSpacing = .12f
@@ -150,40 +190,42 @@ abstract class AlarmScreen : Activity() {
     protected fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
     protected fun card() = column().apply {
-        background = glass(0xDD242F58.toInt(), 0xD137204F.toInt(), 20)
+        background = glass(palette.cardFrom, palette.cardTo, 20)
         setPadding(dp(16), dp(12), dp(16), dp(12))
         panel.addView(this, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
     }
 
     protected fun glass(from: Int, to: Int, radius: Int) =
         GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(from, to)).apply {
-            cornerRadius = dp(radius).toFloat()
-            setStroke(dp(1), 0x748C8CD8)
+            cornerRadius = dp(radius) * palette.radiusScale
+            setStroke(dp(1), palette.stroke)
         }
 
-    protected fun timeLabel(text: String, size: Float, parent: LinearLayout = panel, color: Int = Color.WHITE) =
+    protected fun timeLabel(text: String, size: Float, parent: LinearLayout = panel, color: Int = inkColor) =
         label(text, size, parent, color = color).apply {
-            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            typeface = palette.timeTypeface
             letterSpacing = .055f
         }
 
     protected fun styleInput(input: EditText) {
-        input.background = glass(0xDA11192F.toInt(), 0xD6231C37.toInt(), 12)
+        input.background = glass(palette.inputFrom, palette.inputTo, 12)
+        if (palette.light) {
+            input.setTextColor(inkColor)
+            input.setHintTextColor(palette.hint)
+        }
         input.setPadding(dp(12), dp(9), dp(12), dp(9))
         input.minHeight = dp(48)
     }
 
     protected fun Switch.stylePlanetToggle() {
         val checkedStates = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        trackTintList = ColorStateList(checkedStates, intArrayOf(0xFF6969BD.toInt(), 0xFF494264.toInt()))
-        val lit = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFFF4FFFF.toInt(), 0xFF91D7FF.toInt(), 0xFF7566EA.toInt())).apply {
+        trackTintList = ColorStateList(checkedStates, intArrayOf(palette.trackOn, palette.trackOff))
+        val lit = GradientDrawable(GradientDrawable.Orientation.TL_BR, palette.thumbOn).apply {
             shape = GradientDrawable.OVAL
             setSize(dp(22), dp(22))
-            setStroke(dp(1), 0xFFC5ECFF.toInt())
+            setStroke(dp(1), palette.thumbOnStroke)
         }
-        val dim = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFFD3CCE9.toInt(), 0xFF74658F.toInt())).apply {
+        val dim = GradientDrawable(GradientDrawable.Orientation.TL_BR, palette.thumbOff).apply {
             shape = GradientDrawable.OVAL
             setSize(dp(22), dp(22))
         }
@@ -198,7 +240,7 @@ abstract class AlarmScreen : Activity() {
         size: Float = 16f,
         parent: LinearLayout = panel,
         bold: Boolean = false,
-        color: Int = Color.WHITE
+        color: Int = inkColor
     ) = TextView(this).apply {
         this.text = text
         textSize = size
@@ -219,20 +261,20 @@ abstract class AlarmScreen : Activity() {
         isAllCaps = false
         textSize = 16f
         val textColor = when {
-            destructive -> 0xFFFFC4D1.toInt()
+            destructive -> palette.destructiveText
             primary -> midnight
-            else -> accentColor
+            else -> palette.secondaryText
         }
         setTextColor(ColorStateList(
             arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
             intArrayOf(mutedColor, textColor)
         ))
         background = RippleDrawable(
-            ColorStateList.valueOf(0x35FFFFFF),
+            ColorStateList.valueOf(palette.ripple),
             when {
-                destructive -> glass(0xE65E213E.toInt(), 0xE6461B36.toInt(), 18)
-                primary -> glass(0xFF9BDFFF.toInt(), 0xFFC3A0FC.toInt(), 18)
-                else -> glass(0xA6253152.toInt(), 0xA42F2149.toInt(), 18)
+                destructive -> glass(palette.destructiveFrom, palette.destructiveTo, 18)
+                primary -> glass(palette.primaryFrom, palette.primaryTo, 18)
+                else -> glass(palette.secondaryFrom, palette.secondaryTo, 18)
             },
             null
         )
@@ -247,9 +289,9 @@ abstract class AlarmScreen : Activity() {
         icon: Int,
         parent: LinearLayout,
         size: Int = 52,
-        from: Int = 0xFF5B4BC4.toInt(),
-        to: Int = 0xFF2B3C86.toInt(),
-        tint: Int = Color.WHITE
+        from: Int = palette.badgeFrom,
+        to: Int = palette.badgeTo,
+        tint: Int = palette.badgeTint
     ) = android.widget.ImageView(this).apply {
         setImageResource(icon)
         setColorFilter(tint)
@@ -257,7 +299,7 @@ abstract class AlarmScreen : Activity() {
         setPadding(inset, inset, inset, inset)
         background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(from, to)).apply {
             shape = GradientDrawable.OVAL
-            setStroke(dp(1), 0x66FFFFFF)
+            setStroke(dp(1), palette.badgeStroke)
         }
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         parent.addView(this, LinearLayout.LayoutParams(dp(size), dp(size)))
@@ -267,9 +309,9 @@ abstract class AlarmScreen : Activity() {
     protected fun pill(
         text: String,
         parent: LinearLayout,
-        color: Int = 0xFFE7DFFF.toInt(),
-        fill: Int = 0x604E407B,
-        stroke: Int = 0x668C8CD8
+        color: Int = palette.pillText,
+        fill: Int = palette.pillFill,
+        stroke: Int = palette.pillStroke
     ) = TextView(this).apply {
         this.text = text
         textSize = 12f
@@ -280,14 +322,14 @@ abstract class AlarmScreen : Activity() {
         setPadding(dp(10), dp(4), dp(10), dp(4))
         background = GradientDrawable().apply {
             setColor(fill)
-            cornerRadius = dp(14).toFloat()
+            cornerRadius = dp(14) * palette.radiusScale
             setStroke(dp(1), stroke)
         }
         parent.addView(this, LinearLayout.LayoutParams(-2, -2))
     }
 
     protected fun premiumPill(parent: LinearLayout) =
-        pill(getString(R.string.premium_badge), parent, goldColor, 0x40FFD98C, 0x99FFD98C.toInt())
+        pill(getString(R.string.premium_badge), parent, goldColor, palette.goldFill, palette.goldStroke)
 
     /** A digits-only box for one part of a typed time or date. */
     private fun digitField(hint: String, length: Int, value: String) = EditText(this).apply {
@@ -297,8 +339,8 @@ abstract class AlarmScreen : Activity() {
         filters = arrayOf(android.text.InputFilter.LengthFilter(length))
         gravity = Gravity.CENTER
         textSize = 26f
-        setTextColor(Color.WHITE)
-        setHintTextColor(0x80C0C4E1.toInt())
+        setTextColor(inkColor)
+        setHintTextColor(palette.hint)
         setSelectAllOnFocus(true)
         imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
         styleInput(this)
@@ -321,11 +363,11 @@ abstract class AlarmScreen : Activity() {
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
         content.addView(row, LinearLayout.LayoutParams(-1, -2))
         fields.forEach { row.addView(it) }
-        val error = label("", 14f, content, color = 0xFFFFB4C4.toInt()).apply {
+        val error = label("", 14f, content, color = palette.error).apply {
             visibility = View.GONE
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        val dialog = android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        val dialog = android.app.AlertDialog.Builder(this, dialogTheme)
             .setTitle(title)
             .setView(content)
             .setPositiveButton(android.R.string.ok, null)
@@ -352,7 +394,7 @@ abstract class AlarmScreen : Activity() {
     private fun separator(text: String) = TextView(this).apply {
         this.text = text
         textSize = 26f
-        setTextColor(Color.WHITE)
+        setTextColor(inkColor)
         setPadding(dp(8), 0, dp(8), 0)
     }
 
@@ -419,7 +461,7 @@ abstract class AlarmScreen : Activity() {
             setPadding(0, dp(8), 0, dp(8))
         }
         parent.addView(row, LinearLayout.LayoutParams(-1, -2))
-        iconBadge(icon, row, 44, 0xFF4A3C9E.toInt(), 0xFF243567.toInt(), 0xFFE9E2FF.toInt())
+        if (palette.light) iconBadge(icon, row, 44) else iconBadge(icon, row, 44, 0xFF4A3C9E.toInt(), 0xFF243567.toInt(), 0xFFE9E2FF.toInt())
         val text = column()
         row.addView(text, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(14) })
         label(title, 16f, text, bold = true).setPadding(0, 0, 0, dp(2))
@@ -427,7 +469,7 @@ abstract class AlarmScreen : Activity() {
         if (included) {
             row.addView(android.widget.ImageView(this).apply {
                 setImageResource(R.drawable.ic_check)
-                setColorFilter(0xFF9BE8C0.toInt())
+                setColorFilter(palette.success)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginStart = dp(8) })
         }
@@ -537,7 +579,7 @@ class MainActivity : ReminderScreen() {
         orientation = LinearLayout.HORIZONTAL
         isBaselineAligned = false
         gravity = Gravity.CENTER_VERTICAL
-        setBackgroundColor(0xFF161B34.toInt())
+        setBackgroundColor(palette.navBar)
         for (item in Tab.entries) {
             val selected = item == tab
             val title = getString(item.titleRes)
@@ -549,7 +591,7 @@ class MainActivity : ReminderScreen() {
                 isSelected = selected
                 isFocusable = true
                 contentDescription = title
-                if (selected) setBackgroundColor(0xFF29264C.toInt())
+                if (selected) setBackgroundColor(palette.navSelected)
                 addView(android.widget.ImageView(this@MainActivity).apply {
                     setImageResource(item.icon)
                     if (item != Tab.ALARMS) setColorFilter(when {
@@ -606,6 +648,7 @@ class MainActivity : ReminderScreen() {
     /** Tools as a two-column grid: icon on top, name and live status below. */
     private fun showToolGrid() {
         label(getString(R.string.tools_subtitle), 15f, color = mutedColor)
+        themePicker()
         for (pair in Tool.entries.chunked(2)) {
             val row = LinearLayout(this).apply { isBaselineAligned = false }
             panel.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
@@ -614,12 +657,78 @@ class MainActivity : ReminderScreen() {
         }
     }
 
+    /** The app's look: Astral (the original night sky), Şafak or Kutup. Applies at once and is kept. */
+    private fun themePicker() {
+        val box = card()
+        label(getString(R.string.theme_title), 17f, box, bold = true).accessibilityHeading()
+        for (choice in ThemeId.entries) {
+            val option = BengTheme.of(choice)
+            val selected = choice == palette.id
+            val description = getString(choice.descriptionRes)
+            val row = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(60)
+                setPadding(dp(12), dp(8), dp(12), dp(8))
+                isClickable = true
+                isFocusable = true
+                isSelected = selected
+                contentDescription = "${choice.title}, $description"
+                background = RippleDrawable(ColorStateList.valueOf(palette.ripple), GradientDrawable().apply {
+                    cornerRadius = dp(14) * palette.radiusScale
+                    if (selected) {
+                        setColor(palette.pillFill)
+                        setStroke(dp(2), palette.accent)
+                    } else {
+                        setStroke(dp(1), palette.stroke)
+                    }
+                }, null)
+                setOnClickListener {
+                    if (palette.id != choice) {
+                        BengTheme.set(this@MainActivity, choice)
+                        recreate()
+                    }
+                }
+            }
+            box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            // A small preview: the theme's background with its accent in the middle.
+            val swatch = android.graphics.drawable.LayerDrawable(arrayOf(
+                GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(option.background)
+                    setStroke(dp(1), 0x55888888)
+                },
+                GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(option.trackOn)
+                }
+            )).apply { setLayerInset(1, dp(11), dp(11), dp(11), dp(11)) }
+            row.addView(View(this).apply {
+                background = swatch
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(36), dp(36)))
+            val text = column().apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
+            row.addView(text, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+            label(choice.title, 16f, text, bold = true).apply {
+                typeface = option.headline
+                setPadding(0, 0, 0, dp(2))
+            }
+            label(description, 13f, text, color = mutedColor).setPadding(0, 0, 0, 0)
+            if (selected) {
+                row.addView(android.widget.ImageView(this).apply {
+                    setImageResource(R.drawable.ic_check)
+                    setColorFilter(palette.accent)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginStart = dp(8) })
+            }
+        }
+    }
+
     private fun toolTile(entry: Tool, row: LinearLayout, first: Boolean) {
         val title = getString(entry.titleRes)
         val status = toolStatus(entry)
         val frame = android.widget.FrameLayout(this).apply {
-            background = RippleDrawable(ColorStateList.valueOf(0x35FFFFFF),
-                glass(0xDD242F58.toInt(), 0xD137204F.toInt(), 22), null)
+            background = RippleDrawable(ColorStateList.valueOf(palette.ripple),
+                glass(palette.cardFrom, palette.cardTo, 22), null)
             isClickable = true
             isFocusable = true
             minimumHeight = dp(168)
@@ -721,7 +830,7 @@ class MainActivity : ReminderScreen() {
             settings.addView(Switch(this).apply {
                 text = if (locked) "$title  ✦" else title
                 textSize = 17f
-                setTextColor(Color.WHITE)
+                setTextColor(inkColor)
                 if (locked) contentDescription = getString(R.string.premium_feature_description, title)
                 stylePlanetToggle()
                 minHeight = dp(52)
@@ -797,7 +906,7 @@ class MainActivity : ReminderScreen() {
 
     /** Calendar with a "Type a date" button; [earliest] is the first day that can be picked. */
     private fun pickVacationDate(initial: java.time.LocalDate, earliest: java.time.LocalDate, picked: (java.time.LocalDate) -> Unit) {
-        android.app.DatePickerDialog(this, R.style.AstralDialogTheme, { _, year, month, day ->
+        android.app.DatePickerDialog(this, dialogTheme, { _, year, month, day ->
             picked(java.time.LocalDate.of(year, month + 1, day))
         }, initial.year, initial.monthValue - 1, initial.dayOfMonth).apply {
             datePicker.minDate = earliest.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -822,7 +931,7 @@ class MainActivity : ReminderScreen() {
         settings.addView(Switch(this).apply {
             text = getString(R.string.bedtime_reminder)
             textSize = 17f
-            setTextColor(Color.WHITE)
+            setTextColor(inkColor)
             stylePlanetToggle()
             minHeight = dp(52)
             isChecked = bedtime.enabled
@@ -866,7 +975,7 @@ class MainActivity : ReminderScreen() {
         val next = Bedtime(this).nextAlarm() ?: return
         val minutes = ((next - System.currentTimeMillis()) / 60_000L).toInt()
         if (minutes !in 60..16 * 60) return
-        label(getString(R.string.bedtime_sleep_now, sleepDuration(this, minutes)), 14f, parent, color = 0xFFC9C3F0.toInt())
+        label(getString(R.string.bedtime_sleep_now, sleepDuration(this, minutes)), 14f, parent, color = if (palette.light) palette.soft else 0xFFC9C3F0.toInt())
     }
 
     private fun showStats() {
@@ -898,7 +1007,7 @@ class MainActivity : ReminderScreen() {
             val (mark, fill, meaning) = when (result) {
                 DayResult.ON_TIME -> Triple("✓", 0xFF3A8A64.toInt(), R.string.stats_on_time)
                 DayResult.LATE -> Triple("✕", 0xFF8A3A55.toInt(), R.string.stats_late)
-                DayResult.NONE -> Triple("–", 0x40FFFFFF, R.string.stats_no_alarm)
+                DayResult.NONE -> Triple("–", if (palette.light) 0x1F000000 else 0x40FFFFFF, R.string.stats_no_alarm)
             }
             val cell = column().apply {
                 gravity = Gravity.CENTER_HORIZONTAL
@@ -915,7 +1024,7 @@ class MainActivity : ReminderScreen() {
                 text = mark
                 gravity = Gravity.CENTER
                 textSize = 15f
-                setTextColor(Color.WHITE)
+                setTextColor(if (result == DayResult.NONE) inkColor else Color.WHITE)
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(fill) }
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(32), dp(32)))
@@ -937,7 +1046,7 @@ class MainActivity : ReminderScreen() {
     private fun pickLanguage() {
         val tags = AppLanguage.supported
         val current = tags.indexOf(AppLanguage.current(this)).coerceAtLeast(0)
-        android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        android.app.AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.tool_language))
             .setSingleChoiceItems(tags.map { AppLanguage.displayName(this, it) }.toTypedArray(), current) { dialog, index ->
                 dialog.dismiss()
@@ -1026,7 +1135,7 @@ class MainActivity : ReminderScreen() {
         val hours = timeField(getString(R.string.countdown_hours))
         val minutes = timeField(getString(R.string.countdown_minutes))
         val seconds = timeField(getString(R.string.countdown_seconds))
-        val dialog = android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        val dialog = android.app.AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.countdown_add))
             .setView(fields)
             .setNegativeButton(getString(R.string.cancel), null)
@@ -1083,10 +1192,10 @@ class MainActivity : ReminderScreen() {
         val pending = wake.activeIds().mapNotNull { id -> alarms.all().firstOrNull { it.id == id } }
         if (pending.isEmpty()) return false
         val prompt = card().apply {
-            background = glass(0xEE6B4A2A.toInt(), 0xEE4A2A5E.toInt(), 20)
+            background = glass(palette.warmFrom, palette.warmTo, 20)
         }
         label(getString(R.string.wake_prompt_title), 20f, prompt, bold = true).accessibilityHeading()
-        label(getString(R.string.wake_prompt_text), 14f, prompt, color = 0xFFF1E6D6.toInt())
+        label(getString(R.string.wake_prompt_text), 14f, prompt, color = palette.warmText)
         for (alarm in pending) {
             button(getString(R.string.wake_confirm_for, alarm.label.ifBlank { alarm.time.format(clockFormat) }), prompt) {
                 wake.confirm(alarm.id)
@@ -1107,7 +1216,7 @@ class MainActivity : ReminderScreen() {
         val badges = LinearLayout(this)
         titles.addView(badges)
         if (!premiumAccess.unlocked) premiumPill(badges)
-        else if (wake.enabled) pill(getString(R.string.wake_status_on, wake.delay), badges, 0xFF9BE8C0.toInt(), 0x403A8A64, 0x889BE8C0.toInt())
+        else if (wake.enabled) pill(getString(R.string.wake_status_on, wake.delay), badges, palette.success, palette.successFill, palette.successStroke)
         else pill(getString(R.string.wake_status_off), badges)
         label(getString(R.string.wake_description), 15f, hero, color = mutedColor).setPadding(0, dp(12), 0, dp(4))
 
@@ -1133,7 +1242,7 @@ class MainActivity : ReminderScreen() {
                 setTextColor(midnight)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(0xFF9BDFFF.toInt(), 0xFFC3A0FC.toInt())).apply { shape = GradientDrawable.OVAL }
+                    intArrayOf(palette.primaryFrom, palette.primaryTo)).apply { shape = GradientDrawable.OVAL }
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(28), dp(28)))
             label(text, 15f, row).layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) }
@@ -1151,7 +1260,7 @@ class MainActivity : ReminderScreen() {
         settings.addView(Switch(this).apply {
             text = getString(R.string.wake_check)
             textSize = 17f
-            setTextColor(Color.WHITE)
+            setTextColor(inkColor)
             contentDescription = getString(R.string.premium_feature_description, getString(R.string.wake_check))
             stylePlanetToggle()
             minHeight = dp(52)
@@ -1296,7 +1405,7 @@ class MainActivity : ReminderScreen() {
         }
         label(summary, 22f, details, bold = true)
         nextReminderSummary()?.let { next ->
-            label(next, 13.5f, details, color = 0xFFD9DCF5.toInt()).apply {
+            label(next, 13.5f, details, color = palette.soft).apply {
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
                 setPadding(0, 0, 0, dp(2))
@@ -1321,9 +1430,9 @@ class MainActivity : ReminderScreen() {
         }
         hero.addView(chipRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         val chip = if (wakeOn) {
-            pill(getString(R.string.wake_chip_on, wake.delay), chipRow, 0xFF9BE8C0.toInt(), 0x403A8A64, 0x889BE8C0.toInt())
+            pill(getString(R.string.wake_chip_on, wake.delay), chipRow, palette.success, palette.successFill, palette.successStroke)
         } else {
-            pill(getString(R.string.wake_chip_off), chipRow, goldColor, 0x30FFD98C, 0x88FFD98C.toInt())
+            pill(getString(R.string.wake_chip_off), chipRow, goldColor, if (palette.light) palette.goldFill else 0x30FFD98C, if (palette.light) palette.goldStroke else 0x88FFD98C.toInt())
         }
         chip.setCompoundDrawablesRelativeWithIntrinsicBounds(
             getDrawable(R.drawable.ic_wake_check)?.mutate()?.apply {
@@ -1348,7 +1457,7 @@ class MainActivity : ReminderScreen() {
         hero.addView(row, LinearLayout.LayoutParams(-1, -2))
         val text = if (vacation.started()) getString(R.string.vacation_chip_active, vacation.until.format(dateFormat()))
             else getString(R.string.vacation_chip_scheduled, vacation.from.format(dateFormat()))
-        val chip = pill(text, row, 0xFFB8F0EA.toInt(), 0x403AA6A0, 0x883AA6A0.toInt())
+        val chip = pill(text, row, palette.info, palette.infoFill, palette.infoStroke)
         chip.setCompoundDrawablesRelativeWithIntrinsicBounds(getDrawable(R.drawable.ic_vacation)?.mutate()?.apply {
             setTint(chip.currentTextColor)
             setBounds(0, 0, dp(16), dp(16))
@@ -1367,7 +1476,8 @@ class MainActivity : ReminderScreen() {
         if (missing.isEmpty()) return
 
         val box = card().apply {
-            background = glass(0xDD3A3046.toInt(), 0xD14A2B3D.toInt(), 20).apply { setStroke(dp(1), 0xCCFFD98C.toInt()) }
+            background = if (palette.light) glass(palette.warmFrom, palette.warmTo, 20).apply { setStroke(dp(1), palette.goldStroke) }
+                else glass(0xDD3A3046.toInt(), 0xD14A2B3D.toInt(), 20).apply { setStroke(dp(1), 0xCCFFD98C.toInt()) }
         }
         label(getString(R.string.missing_permissions), 18f, box, bold = true, color = goldColor).accessibilityHeading()
         label(getString(R.string.missing_permissions_intro), 14f, box)
@@ -1463,13 +1573,13 @@ class MainActivity : ReminderScreen() {
         }
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         alarmCard.addView(row)
-        timeLabel(time, 35f, row, color = if (alarm.enabled) Color.WHITE else mutedColor).apply {
+        timeLabel(time, 35f, row, color = if (alarm.enabled) inkColor else mutedColor).apply {
             setPadding(0, 0, 0, 0)
             setSingleLine()
             if (alarm.label.isBlank()) layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
         if (alarm.label.isNotBlank()) {
-            label(alarm.label, 16f, row, bold = true, color = if (alarm.enabled) Color.WHITE else mutedColor).apply {
+            label(alarm.label, 16f, row, bold = true, color = if (alarm.enabled) inkColor else mutedColor).apply {
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply {
@@ -1499,7 +1609,7 @@ class MainActivity : ReminderScreen() {
             setImageResource(R.drawable.ic_more)
             setColorFilter(mutedColor)
             scaleType = android.widget.ImageView.ScaleType.CENTER
-            background = RippleDrawable(ColorStateList.valueOf(0x35FFFFFF), null,
+            background = RippleDrawable(ColorStateList.valueOf(palette.ripple), null,
                 GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) })
             contentDescription = getString(R.string.alarm_more, time)
             isClickable = true
@@ -1560,7 +1670,7 @@ class MainActivity : ReminderScreen() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(4), dp(24), 0)
         }
-        val menu = android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        val menu = android.app.AlertDialog.Builder(this, dialogTheme)
             .setTitle(if (alarm.label.isBlank()) time else "$time · ${alarm.label}")
             .setView(list)
             .setNegativeButton(getString(R.string.cancel), null)
@@ -1570,7 +1680,7 @@ class MainActivity : ReminderScreen() {
         }
         button(getString(R.string.editor_delete), list, primary = false, destructive = true) {
             menu.dismiss()
-            android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
+            android.app.AlertDialog.Builder(this, dialogTheme)
                 .setTitle(getString(R.string.editor_delete_confirm))
                 .setNegativeButton(getString(R.string.cancel), null)
                 .setPositiveButton(getString(R.string.delete)) { _, _ ->
@@ -1592,10 +1702,10 @@ class MainActivity : ReminderScreen() {
         setPadding(dp(10), 0, dp(10), 0)
         isClickable = true
         isFocusable = true
-        background = RippleDrawable(ColorStateList.valueOf(0x35FFFFFF), GradientDrawable().apply {
-            setColor(0x30A0D8FF)
-            cornerRadius = dp(14).toFloat()
-            setStroke(dp(1), 0x669BDFFF)
+        background = RippleDrawable(ColorStateList.valueOf(palette.ripple), GradientDrawable().apply {
+            setColor(palette.actionFill)
+            cornerRadius = dp(14) * palette.radiusScale
+            setStroke(dp(1), palette.actionStroke)
         }, null)
         setOnClickListener { action() }
         row.addView(this, LinearLayout.LayoutParams(-2, -2).apply { if (row.childCount > 0) marginStart = dp(6) })
@@ -1610,14 +1720,14 @@ class MainActivity : ReminderScreen() {
             this.text = text
             if (description != null) contentDescription = description
             textSize = 12f
-            setTextColor(0xFFE7DFFF.toInt())
+            setTextColor(palette.pillText)
             setSingleLine()
             ellipsize = TextUtils.TruncateAt.END
             setPadding(dp(8), dp(3), dp(8), dp(3))
             background = GradientDrawable().apply {
-                setColor(0x604E407B)
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), 0x668C8CD8)
+                setColor(palette.pillFill)
+                cornerRadius = dp(12) * palette.radiusScale
+                setStroke(dp(1), palette.pillStroke)
             }
         }
         tag.maxWidth = (resources.displayMetrics.widthPixels - dp(78)).coerceAtLeast(0) / 2

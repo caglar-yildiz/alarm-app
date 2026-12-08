@@ -22,7 +22,7 @@ private struct PremiumContent: View {
         let unlocked = Premium.unlocked
         hero
         VStack(alignment: .leading, spacing: 4) {
-            Text(L.s(unlocked ? "premium_features_unlocked" : "premium_features_title")).font(.headline).foregroundStyle(.white)
+            Text(L.s(unlocked ? "premium_features_unlocked" : "premium_features_title")).font(.headline).foregroundStyle(Color.ink)
             feature("figure.walk", L.s("task_steps"), L.s("premium_feature_steps"), unlocked)
             feature("alarm.waves.left.and.right", L.s("wake_check"), L.s("premium_feature_wake"), unlocked)
             feature("square.on.circle", L.s("task_shapes"), L.s("premium_feature_shapes"), unlocked)
@@ -46,7 +46,7 @@ private struct PremiumContent: View {
             Text(L.s("premium_free_title")).font(.subheadline.weight(.semibold)).foregroundStyle(Color.muted)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(["premium_free_alarms", "task_math", "task_memory", "task_typing", "tool_stopwatch", "tool_countdowns"], id: \.self) {
-                    Text("✓  " + L.s($0)).font(.footnote).foregroundStyle(Color(hex: 0xDCD6F5))
+                    Text("✓  " + L.s($0)).font(.footnote).foregroundStyle(Color.pick(Color(hex: 0xDCD6F5), .soft))
                 }
             }
             Text(L.s("premium_no_account")).font(.caption).foregroundStyle(Color.muted).padding(.top, 8)
@@ -61,8 +61,8 @@ private struct PremiumContent: View {
                 .background(LinearGradient(colors: [Color(hex: 0xFFF1C7), .gold, Color(hex: 0xE59A4F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
                 .overlay(Circle().stroke(Color.white.opacity(0.33), lineWidth: 3))
                 .accessibilityHidden(true)
-            Text(L.s("premium_title")).font(.title.weight(.semibold)).foregroundStyle(.white).padding(.top, 6)
-            Text(L.s("premium_tagline")).font(.subheadline).foregroundStyle(Color(hex: 0xE4DDFF)).multilineTextAlignment(.center)
+            Text(L.s("premium_title")).font(.title.weight(.semibold)).foregroundStyle(Color.ink).padding(.top, 6)
+            Text(L.s("premium_tagline")).font(.subheadline).foregroundStyle(Color.pick(Color(hex: 0xE4DDFF), .soft)).multilineTextAlignment(.center)
             if Premium.subscribed {
                 Pill.on(L.s("premium_status_active")).padding(.top, 6)
             } else if Premium.preview {
@@ -77,7 +77,7 @@ private struct PremiumContent: View {
         HStack(spacing: 14) {
             IconBadge(symbol: symbol, size: 44, colors: [Color(hex: 0x4A3C9E), Color(hex: 0x243567)], tint: Color(hex: 0xE9E2FF))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold)).foregroundStyle(.white)
+                Text(title).font(.body.weight(.semibold)).foregroundStyle(Color.ink)
                 Text(detail).font(.footnote).foregroundStyle(Color.muted)
             }
             Spacer(minLength: 0)
@@ -90,9 +90,9 @@ private struct PremiumContent: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 IconBadge(symbol: "crown", size: 44, colors: [Color(hex: 0x3A8A64), Color(hex: 0x2B4C86)], tint: .gold)
-                Text(L.s("trial_title")).font(.headline).foregroundStyle(.white)
+                Text(L.s("trial_title")).font(.headline).foregroundStyle(Color.ink)
             }
-            Text(L.s("trial_body")).font(.subheadline).foregroundStyle(Color(hex: 0xDCE7F2))
+            Text(L.s("trial_body")).font(.subheadline).foregroundStyle(Color.pick(Color(hex: 0xDCE7F2), .soft))
         }
         .card([Color(argb: 0xEE2E4A5C), Color(argb: 0xEE2B2D62)], radius: 22, stroke: Color(argb: 0x889BE8C0))
     }
@@ -151,7 +151,7 @@ private struct PremiumContent: View {
                 Text(selected ? "◉" : "○").font(.title3).foregroundStyle(selected ? Color.gold : Color.muted)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(L.s(yearly ? "premium_plan_yearly" : "premium_plan_monthly")).font(.body.weight(.semibold)).foregroundStyle(.white)
+                        Text(L.s(yearly ? "premium_plan_yearly" : "premium_plan_monthly")).font(.body.weight(.semibold)).foregroundStyle(Color.ink)
                         if let savings { Pill(text: L.s("premium_save", savings), color: .midnight, fill: .gold, stroke: .gold) }
                     }
                     if yearly, let perMonth = store.yearlyPerMonth() {
@@ -160,13 +160,13 @@ private struct PremiumContent: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(price).font(.headline).foregroundStyle(.white)
+                    Text(price).font(.headline).foregroundStyle(Color.ink)
                     Text(period).font(.caption).foregroundStyle(Color.muted)
                 }
             }
             .padding(14)
             .frame(minHeight: 64)
-            .background(selected ? Color(argb: 0x40C5BAFF) : Color(argb: 0x18FFFFFF), in: RoundedRectangle(cornerRadius: 16))
+            .background(selected ? Color.pick(Color(argb: 0x40C5BAFF), AppTheme.palette.tint[0]) : Color.pick(Color(argb: 0x18FFFFFF), .field), in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected ? Color.gold : Color(argb: 0x668C8CD8), lineWidth: selected ? 2 : 1))
         }
         .buttonStyle(.plain)

@@ -524,4 +524,8 @@
     <string name="vacation_start_value">First day: %s</string>
     <string name="vacation_end_value">Last day: %s</string>
     <string name="vacation_turn_on">Turn on vacation mode</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_astral_description">Deep night sky, the original look</string>
+    <string name="theme_safak_description">Warm and bright, morning light</string>
+    <string name="theme_kutup_description">Plain, cool and sharp</string>
 </resources>

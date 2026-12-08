@@ -489,3 +489,7 @@
 "widget_set" = "%@ にアラームを設定しました";
 "widget_soon" = "%ld分後にアラーム";
 "widget_soon_label" = "クイックアラーム";
+"theme_title" = "テーマ";
+"theme_astral_description" = "深い夜空、オリジナルの見た目";
+"theme_safak_description" = "温かく明るい、朝の光";
+"theme_kutup_description" = "シンプルでクール、シャープ";

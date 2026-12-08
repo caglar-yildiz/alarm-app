@@ -490,3 +490,7 @@
 "widget_set" = "Alarm set for %@";
 "widget_soon" = "Alarm in %ld min";
 "widget_soon_label" = "Quick alarm";
+"theme_title" = "Theme";
+"theme_astral_description" = "Deep night sky, the original look";
+"theme_safak_description" = "Warm and bright, morning light";
+"theme_kutup_description" = "Plain, cool and sharp";

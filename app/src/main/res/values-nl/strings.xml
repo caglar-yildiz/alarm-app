@@ -523,4 +523,8 @@
     <string name="vacation_start_value">Eerste dag: %s</string>
     <string name="vacation_end_value">Laatste dag: %s</string>
     <string name="vacation_turn_on">Vakantiemodus aanzetten</string>
+    <string name="theme_title">Thema</string>
+    <string name="theme_astral_description">Diepe nachtlucht, het originele uiterlijk</string>
+    <string name="theme_safak_description">Warm en licht, ochtendlicht</string>
+    <string name="theme_kutup_description">Eenvoudig, koel en strak</string>
 </resources>

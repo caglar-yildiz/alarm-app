@@ -489,3 +489,7 @@
 "widget_set" = "Wekker gezet om %@";
 "widget_soon" = "Wekker over %ld min";
 "widget_soon_label" = "Snelle wekker";
+"theme_title" = "Thema";
+"theme_astral_description" = "Diepe nachthemel, de oorspronkelijke look";
+"theme_safak_description" = "Warm en licht, ochtendlicht";
+"theme_kutup_description" = "Eenvoudig, koel en strak";

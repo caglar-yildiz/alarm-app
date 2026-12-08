@@ -523,4 +523,8 @@
     <string name="vacation_start_value">İlk gün: %s</string>
     <string name="vacation_end_value">Son gün: %s</string>
     <string name="vacation_turn_on">Tatil modunu aç</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_astral_description">Derin gece göğü, ilk görünüm</string>
+    <string name="theme_safak_description">Sıcak ve aydınlık, sabah ışığı</string>
+    <string name="theme_kutup_description">Sade, serin ve keskin</string>
 </resources>

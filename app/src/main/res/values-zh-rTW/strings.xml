@@ -513,4 +513,8 @@
     <string name="vacation_start_value">第一天：%s</string>
     <string name="vacation_end_value">最後一天：%s</string>
     <string name="vacation_turn_on">開啟假期模式</string>
+    <string name="theme_title">主題</string>
+    <string name="theme_astral_description">深邃夜空，原始外觀</string>
+    <string name="theme_safak_description">溫暖明亮的晨光</string>
+    <string name="theme_kutup_description">簡潔、清爽、俐落</string>
 </resources>

@@ -133,7 +133,7 @@ class AlarmEditorActivity : AlarmScreen() {
         button(getString(R.string.cancel), primary = false) { finish() }
         original?.let { existing ->
             button(getString(R.string.editor_delete), primary = false, destructive = true) {
-                AlertDialog.Builder(this, R.style.AstralDialogTheme).setTitle(getString(R.string.editor_delete_confirm))
+                AlertDialog.Builder(this, dialogTheme).setTitle(getString(R.string.editor_delete_confirm))
                     .setNegativeButton(getString(R.string.cancel), null)
                     .setPositiveButton(getString(R.string.delete)) { _, _ ->
                         alarms.delete(existing)
@@ -173,11 +173,11 @@ class AlarmEditorActivity : AlarmScreen() {
         for ((tab, selected) in listOf(hourButton to !orbit.selectingMinutes, minuteButton to orbit.selectingMinutes)) {
             tab.isSelected = selected
             tab.background = android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x35FFFFFF),
-                if (selected) glass(0xFF9BDFFF.toInt(), 0xFFC3A0FC.toInt(), 18)
-                else glass(0xA6253152.toInt(), 0xA42F2149.toInt(), 18),
+                android.content.res.ColorStateList.valueOf(palette.ripple),
+                if (selected) glass(palette.primaryFrom, palette.primaryTo, 18)
+                else glass(palette.secondaryFrom, palette.secondaryTo, 18),
                 null)
-            tab.setTextColor(if (selected) midnight else accentColor)
+            tab.setTextColor(if (selected) midnight else palette.secondaryText)
         }
     }
 
@@ -228,7 +228,7 @@ class AlarmEditorActivity : AlarmScreen() {
     private fun pickDate() {
         val today = LocalDate.now()
         val selected = date?.coerceAtLeast(today) ?: today
-        DatePickerDialog(this, R.style.AstralDialogTheme, { _, year, month, day ->
+        DatePickerDialog(this, dialogTheme, { _, year, month, day ->
             date = LocalDate.of(year, month + 1, day)
             updateFields()
         }, selected.year, selected.monthValue - 1, selected.dayOfMonth).apply {
@@ -241,7 +241,7 @@ class AlarmEditorActivity : AlarmScreen() {
     }
 
     private fun pickDays() {
-        val dialogContext = ContextThemeWrapper(this, R.style.AstralDialogTheme)
+        val dialogContext = ContextThemeWrapper(this, dialogTheme)
         val choices = LinearLayout(dialogContext).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(4), dp(12), dp(8))
@@ -286,7 +286,7 @@ class AlarmEditorActivity : AlarmScreen() {
     }
 
     private fun pickTask() {
-        AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.editor_task))
             .setSingleChoiceItems(AlarmTask.entries.map {
                 if (it.premium) "${getString(it.labelRes)}  ✦" else getString(it.labelRes)
@@ -333,7 +333,7 @@ class AlarmEditorActivity : AlarmScreen() {
 
     private fun pickStepGoal() {
         val options = StepGoal.options
-        AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.editor_step_goal))
             .setSingleChoiceItems(options.map { getString(R.string.editor_step_goal_value, it) }.toTypedArray(),
                 options.indexOf(stepGoal)) { dialog, index ->
@@ -393,7 +393,7 @@ class AlarmEditorActivity : AlarmScreen() {
 
     private fun pickDifficulty() {
         val levels = MathDifficulty.entries
-        AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.editor_math_difficulty))
             .setSingleChoiceItems(levels.map { getString(it.labelRes) }.toTypedArray(), mathSettings.difficulty.ordinal) { dialog, index ->
                 mathSettings = mathSettings.copy(difficulty = levels[index])
@@ -406,7 +406,7 @@ class AlarmEditorActivity : AlarmScreen() {
 
     private fun pickQuestionCount() {
         val counts = MathSettings.counts.toList()
-        AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.editor_question_count))
             .setSingleChoiceItems(counts.map { resources.getQuantityString(R.plurals.question_count, it, it) }.toTypedArray(), counts.indexOf(mathSettings.count)) { dialog, index ->
                 mathSettings = mathSettings.copy(count = counts[index])
@@ -451,7 +451,7 @@ class AlarmEditorActivity : AlarmScreen() {
         titles.add(getString(R.string.tone_pick_file))
 
         var selected = uris.indexOf(savedToneUri).coerceAtLeast(0)
-        AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.editor_sound))
             .setSingleChoiceItems(titles.toTypedArray(), selected) { dialog, index ->
                 if (index == titles.lastIndex) {

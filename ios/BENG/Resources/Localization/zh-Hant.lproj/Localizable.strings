@@ -489,3 +489,7 @@
 "widget_set" = "已設定 %@ 的鬧鐘";
 "widget_soon" = "%ld 分鐘後響";
 "widget_soon_label" = "快速鬧鐘";
+"theme_title" = "主題";
+"theme_astral_description" = "深邃夜空，原始外觀";
+"theme_safak_description" = "溫暖明亮，晨光";
+"theme_kutup_description" = "簡潔、清爽、俐落";

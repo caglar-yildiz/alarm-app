@@ -36,4 +36,41 @@
         <item name="android:numbersTextColor">#F2F2FF</item>
         <item name="android:numbersInnerTextColor">#C0C4E1</item>
     </style>
+    <!-- Light themes picked in Tools (Theme.kt); the window and system bars follow the palette. -->
+    <style name="AppTheme.Safak" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:alertDialogTheme">@style/SafakDialogTheme</item>
+        <item name="android:colorAccent">#D9581F</item>
+        <item name="android:windowBackground">#FBF6F0</item>
+        <item name="android:statusBarColor">#FBF6F0</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowAnimationStyle">@style/AstralWindowAnimation</item>
+    </style>
+    <style name="AppTheme.Kutup" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:alertDialogTheme">@style/KutupDialogTheme</item>
+        <item name="android:colorAccent">#2F5BFF</item>
+        <item name="android:windowBackground">#F4F5F7</item>
+        <item name="android:statusBarColor">#F4F5F7</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowAnimationStyle">@style/AstralWindowAnimation</item>
+    </style>
+    <style name="SafakDialogTheme" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:colorAccent">#C4501B</item>
+        <item name="android:colorPrimary">#D9581F</item>
+        <item name="android:textColorPrimary">#2A1E17</item>
+        <item name="android:textColorSecondary">#6E5848</item>
+        <item name="android:colorControlActivated">#D9581F</item>
+    </style>
+    <style name="KutupDialogTheme" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:colorAccent">#2F5BFF</item>
+        <item name="android:colorPrimary">#2F5BFF</item>
+        <item name="android:textColorPrimary">#0E1116</item>
+        <item name="android:textColorSecondary">#555C68</item>
+        <item name="android:colorControlActivated">#2F5BFF</item>
+    </style>
 </resources>

@@ -489,3 +489,7 @@
 "widget_set" = "Sveglia impostata alle %@";
 "widget_soon" = "Sveglia tra %ld min";
 "widget_soon_label" = "Sveglia rapida";
+"theme_title" = "Tema";
+"theme_astral_description" = "Cielo notturno profondo, l’aspetto originale";
+"theme_safak_description" = "Caldo e luminoso, luce del mattino";
+"theme_kutup_description" = "Semplice, fresco e netto";

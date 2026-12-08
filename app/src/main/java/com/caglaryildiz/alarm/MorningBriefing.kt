@@ -103,7 +103,8 @@ class BriefingActivity : AlarmScreen() {
         timeLabel(now.format(clockFormat), 60f, hero).gravity = Gravity.CENTER
         label(now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(appLocale())), 16f, hero,
             color = mutedColor).gravity = Gravity.CENTER
-        hero.addView(AstralPlanet(this), android.widget.LinearLayout.LayoutParams(-1, dp(96)))
+        // The planet belongs to the Astral night sky; the light themes leave it out.
+        if (palette.stars) hero.addView(AstralPlanet(this), android.widget.LinearLayout.LayoutParams(-1, dp(96)))
 
         weatherLine()?.let { line ->
             val box = card()

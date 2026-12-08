@@ -489,3 +489,7 @@
 "widget_set" = "Wecker für %@ gestellt";
 "widget_soon" = "Wecker in %ld Min.";
 "widget_soon_label" = "Schnellwecker";
+"theme_title" = "Design";
+"theme_astral_description" = "Tiefer Nachthimmel, der ursprüngliche Look";
+"theme_safak_description" = "Warm und hell, Morgenlicht";
+"theme_kutup_description" = "Schlicht, kühl und klar";

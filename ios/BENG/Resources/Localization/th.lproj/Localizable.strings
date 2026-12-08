@@ -489,3 +489,7 @@
 "widget_set" = "ตั้งปลุกเวลา %@ แล้ว";
 "widget_soon" = "ปลุกในอีก %ld นาที";
 "widget_soon_label" = "ปลุกด่วน";
+"theme_title" = "ธีม";
+"theme_astral_description" = "ท้องฟ้ายามค่ำคืน รูปลักษณ์ดั้งเดิม";
+"theme_safak_description" = "อบอุ่นและสว่าง แสงยามเช้า";
+"theme_kutup_description" = "เรียบง่าย เย็นตา และคมชัด";

@@ -513,4 +513,8 @@
     <string name="vacation_start_value">Hari pertama: %s</string>
     <string name="vacation_end_value">Hari terakhir: %s</string>
     <string name="vacation_turn_on">Aktifkan mode liburan</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_astral_description">Langit malam yang pekat, tampilan asli</string>
+    <string name="theme_safak_description">Hangat dan cerah, cahaya pagi</string>
+    <string name="theme_kutup_description">Sederhana, sejuk, dan tegas</string>
 </resources>
