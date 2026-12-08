@@ -513,4 +513,8 @@
     <string name="vacation_start_value">첫날: %s</string>
     <string name="vacation_end_value">마지막 날: %s</string>
     <string name="vacation_turn_on">휴가 모드 켜기</string>
+    <string name="theme_title">테마</string>
+    <string name="theme_astral_description">깊은 밤하늘, 원래 모습</string>
+    <string name="theme_safak_description">따뜻하고 밝은 아침 햇살</string>
+    <string name="theme_kutup_description">깔끔하고 시원하며 선명함</string>
 </resources>

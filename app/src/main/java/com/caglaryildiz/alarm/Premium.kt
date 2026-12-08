@@ -250,7 +250,7 @@ internal class PremiumBilling(private val activity: Activity, private val change
             @Suppress("DEPRECATION")
             activity.packageManager.getInstallerPackageName(activity.packageName)
         }
-        AlertDialog.Builder(activity, R.style.AstralDialogTheme)
+        AlertDialog.Builder(activity, BengTheme.current.dialogStyle)
             .setTitle(activity.getString(R.string.billing_diagnostics))
             .setMessage(activity.getString(R.string.billing_diagnostics_message, activity.packageName,
                 installer ?: activity.getString(R.string.billing_unknown), PRODUCT,
@@ -348,7 +348,7 @@ abstract class PremiumScreen : AlarmScreen() {
             val row = LinearLayout(this).apply { isBaselineAligned = false }
             free.addView(row)
             for (item in pair) {
-                label("✓  " + getString(item), 14f, row, color = 0xFFDCD6F5.toInt()).apply {
+                label("✓  " + getString(item), 14f, row, color = if (palette.light) palette.soft else 0xFFDCD6F5.toInt()).apply {
                     layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
                 }
             }
@@ -356,6 +356,11 @@ abstract class PremiumScreen : AlarmScreen() {
         label(getString(R.string.premium_no_account), 13f, free, color = mutedColor).setPadding(0, dp(8), 0, 0)
         billing?.status?.takeIf { it.isNotBlank() }?.let { label(it, 14f, color = mutedColor) }
     }
+
+    /** Dark text on the light gradient buttons (trial, subscribe), in every theme. */
+    private fun android.widget.Button.darkText() = setTextColor(ColorStateList(
+        arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+        intArrayOf(mutedColor, 0xFF0B1021.toInt())))
 
     private fun showPremiumHero() {
         val hero = card().apply {
@@ -373,13 +378,14 @@ abstract class PremiumScreen : AlarmScreen() {
             gravity = Gravity.CENTER
             setTextColor(0xFF3A2A12.toInt())
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFF1C7.toInt(), goldColor, 0xFFE59A4F.toInt())).apply {
+                intArrayOf(0xFFFFF1C7.toInt(), 0xFFFFD98C.toInt(), 0xFFE59A4F.toInt())).apply {
                 shape = GradientDrawable.OVAL
                 setStroke(dp(3), 0x55FFFFFF)
             }
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(76), dp(76)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        label(getString(R.string.premium_title), 28f, hero, bold = true).apply {
+        // The hero stays a night-sky card in every theme, so its text stays light.
+        label(getString(R.string.premium_title), 28f, hero, bold = true, color = 0xFFFFFFFF.toInt()).apply {
             gravity = Gravity.CENTER
             letterSpacing = .04f
             setPadding(0, dp(14), 0, dp(2))
@@ -405,8 +411,9 @@ abstract class PremiumScreen : AlarmScreen() {
     private fun showTrial() {
         val trial = premiumAccess.trial
         val card = card().apply {
-            background = glass(0xEE2E4A5C.toInt(), 0xEE2B2D62.toInt(), 22).apply {
-                setStroke(dp(1), 0x889BE8C0.toInt())
+            background = (if (palette.light) glass(palette.cardFrom, palette.cardTo, 22)
+                else glass(0xEE2E4A5C.toInt(), 0xEE2B2D62.toInt(), 22)).apply {
+                setStroke(dp(1), if (palette.light) palette.successStroke else 0x889BE8C0.toInt())
             }
             setPadding(dp(18), dp(16), dp(18), dp(16))
         }
@@ -419,10 +426,10 @@ abstract class PremiumScreen : AlarmScreen() {
             else -> {
                 val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
                 card.addView(header)
-                iconBadge(R.drawable.ic_crown, header, 44, 0xFF3A8A64.toInt(), 0xFF2B4C86.toInt(), goldColor)
+                iconBadge(R.drawable.ic_crown, header, 44, 0xFF3A8A64.toInt(), 0xFF2B4C86.toInt(), 0xFFFFD98C.toInt())
                 label(getString(R.string.trial_title), 18f, header, bold = true).layoutParams =
                     LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) }
-                label(getString(R.string.trial_body), 14f, card, color = 0xFFDCE7F2.toInt()).setPadding(0, dp(10), 0, 0)
+                label(getString(R.string.trial_body), 14f, card, color = if (palette.light) palette.soft else 0xFFDCE7F2.toInt()).setPadding(0, dp(10), 0, 0)
                 button(getString(if (trial.checked) R.string.trial_start else R.string.trial_checking), card) {
                     if (trial.start()) {
                         android.widget.Toast.makeText(this, getString(R.string.trial_started),
@@ -434,6 +441,7 @@ abstract class PremiumScreen : AlarmScreen() {
                     minimumHeight = dp(54)
                     background = RippleDrawable(ColorStateList.valueOf(0x35FFFFFF),
                         glass(0xFF9BE8C0.toInt(), 0xFF9BDFFF.toInt(), 20), null)
+                    darkText()
                 }
             }
         }
@@ -442,8 +450,9 @@ abstract class PremiumScreen : AlarmScreen() {
     private fun showPlan() {
         val connection = billing
         val plan = card().apply {
-            background = glass(0xEE2B2559.toInt(), 0xEE3A2350.toInt(), 22).apply {
-                setStroke(dp(2), 0xAAC5BAFF.toInt())
+            background = (if (palette.light) glass(palette.cardFrom, palette.cardTo, 22)
+                else glass(0xEE2B2559.toInt(), 0xEE3A2350.toInt(), 22)).apply {
+                setStroke(dp(2), if (palette.light) palette.accent else 0xAAC5BAFF.toInt())
             }
             setPadding(dp(18), dp(16), dp(18), dp(16))
         }
@@ -466,7 +475,8 @@ abstract class PremiumScreen : AlarmScreen() {
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 minimumHeight = dp(56)
                 background = RippleDrawable(ColorStateList.valueOf(0x35FFFFFF),
-                    glass(goldColor, 0xFFC3A0FC.toInt(), 20), null)
+                    glass(if (palette.light) 0xFFFFD98C.toInt() else goldColor, 0xFFC3A0FC.toInt(), 20), null)
+                darkText()
             }
         } else {
             label(connection?.catalogStatus ?: getString(R.string.billing_loading_price), 14f, plan, color = mutedColor)
@@ -496,9 +506,15 @@ abstract class PremiumScreen : AlarmScreen() {
             minimumHeight = dp(64)
             background = RippleDrawable(ColorStateList.valueOf(0x35FFFFFF),
                 GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
-                    setColor(if (selected) 0x40C5BAFF else 0x18FFFFFF)
-                    setStroke(dp(if (selected) 2 else 1), if (selected) goldColor else 0x668C8CD8)
+                    cornerRadius = dp(16) * palette.radiusScale
+                    setColor(when {
+                        palette.light -> if (selected) palette.pillFill else 0x08000000
+                        else -> if (selected) 0x40C5BAFF else 0x18FFFFFF
+                    })
+                    setStroke(dp(if (selected) 2 else 1), when {
+                        palette.light -> if (selected) palette.accent else palette.stroke
+                        else -> if (selected) goldColor else 0x668C8CD8
+                    })
                 }, null)
             setOnClickListener {
                 if (connection.selectedPlan != option) {

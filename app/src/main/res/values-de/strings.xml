@@ -523,4 +523,8 @@
     <string name="vacation_start_value">Erster Tag: %s</string>
     <string name="vacation_end_value">Letzter Tag: %s</string>
     <string name="vacation_turn_on">Urlaubsmodus einschalten</string>
+    <string name="theme_title">Design</string>
+    <string name="theme_astral_description">Tiefer Nachthimmel, der ursprüngliche Look</string>
+    <string name="theme_safak_description">Warm und hell, Morgenlicht</string>
+    <string name="theme_kutup_description">Schlicht, kühl und klar</string>
 </resources>

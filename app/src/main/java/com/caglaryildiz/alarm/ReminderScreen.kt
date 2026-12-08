@@ -1,7 +1,6 @@
 package com.caglaryildiz.alarm
 
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.view.Gravity
@@ -62,10 +61,10 @@ abstract class ReminderScreen : WeatherScreen() {
         }
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         item.addView(row)
-        iconBadge(R.drawable.ic_reminder, row, 42, 0xFF5B4BC4.toInt(), 0xFF2B3C86.toInt())
+        iconBadge(R.drawable.ic_reminder, row, 42)
         val texts = column()
         row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
-        val color = if (reminder.enabled) Color.WHITE else mutedColor
+        val color = if (reminder.enabled) inkColor else mutedColor
         label(reminder.title, 17f, texts, bold = true, color = color).apply {
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
@@ -94,8 +93,9 @@ abstract class ReminderScreen : WeatherScreen() {
         pill(repeatText(reminder), tags)
         if (reminder.leadDays > 0) pill(getString(if (reminder.leadDays == 1) R.string.reminder_lead_day
             else R.string.reminder_lead_week), tags).spaced()
-        if (reminder.sound == ReminderSound.LONG) pill(getString(R.string.reminder_sound_long_tag), tags, goldColor, 0x30FFD98C, 0x88FFD98C.toInt()).spaced()
-        if (reminder.note.isNotBlank()) label(reminder.note, 13.5f, item, color = 0xFFD9DCF5.toInt()).apply {
+        if (reminder.sound == ReminderSound.LONG) pill(getString(R.string.reminder_sound_long_tag), tags, goldColor,
+            if (palette.light) palette.goldFill else 0x30FFD98C, if (palette.light) palette.goldStroke else 0x88FFD98C.toInt()).spaced()
+        if (reminder.note.isNotBlank()) label(reminder.note, 13.5f, item, color = palette.soft).apply {
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
@@ -160,7 +160,8 @@ abstract class ReminderScreen : WeatherScreen() {
     private fun showHolidayCard() {
         val premium = premiumAccess.unlocked
         val box = card().apply {
-            background = glass(0xEE2E3F6E.toInt(), 0xEE33285E.toInt(), 22)
+            background = if (palette.light) glass(palette.cardFrom, palette.cardTo, 22)
+                else glass(0xEE2E3F6E.toInt(), 0xEE33285E.toInt(), 22)
             setPadding(dp(16), dp(14), dp(16), dp(14))
         }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -177,7 +178,7 @@ abstract class ReminderScreen : WeatherScreen() {
         box.addView(Switch(this).apply {
             text = getString(R.string.holiday_toggle)
             textSize = 16f
-            setTextColor(Color.WHITE)
+            setTextColor(inkColor)
             stylePlanetToggle()
             minHeight = dp(52)
             isChecked = holidays.enabled
@@ -196,7 +197,7 @@ abstract class ReminderScreen : WeatherScreen() {
             marginEnd = dp(6)
         }
         button(holidays.time.format(clockFormat), settings, primary = false) {
-            android.app.TimePickerDialog(this, R.style.AstralDialogTheme, { _, hour, minute ->
+            android.app.TimePickerDialog(this, dialogTheme, { _, hour, minute ->
                 holidays.time = java.time.LocalTime.of(hour, minute)
                 onRemindersChanged()
             }, holidays.time.hour, holidays.time.minute, true).show()
@@ -228,7 +229,7 @@ abstract class ReminderScreen : WeatherScreen() {
         parent.addView(Switch(this).apply {
             text = if (premium) title else "$title  ✦"
             textSize = 15f
-            setTextColor(if (premium) Color.WHITE else 0xFFE9E2FF.toInt())
+            setTextColor(if (premium || palette.light) inkColor else 0xFFE9E2FF.toInt())
             contentDescription = if (premium) title else getString(R.string.premium_feature_description, title)
             stylePlanetToggle()
             minHeight = dp(48)
@@ -254,7 +255,7 @@ abstract class ReminderScreen : WeatherScreen() {
         val known = holidays.countries.ifEmpty { listOf(holidays.country) }
         val codes = (known + holidays.country).distinct().sortedBy { countryName(it) }
         val names = codes.map { countryName(it) }.toTypedArray()
-        android.app.AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        android.app.AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.holiday_country_title))
             .setSingleChoiceItems(names, codes.indexOf(holidays.country)) { dialog, index ->
                 dialog.dismiss()
@@ -278,7 +279,7 @@ abstract class ReminderScreen : WeatherScreen() {
         val shown = if (showAllHolidays) all else all.take(5)
         val list = card().apply { setPadding(dp(14), dp(6), dp(14), dp(6)) }
         shown.forEachIndexed { index, holiday ->
-            if (index > 0) list.addView(View(this).apply { setBackgroundColor(0x338C8CD8) }, LinearLayout.LayoutParams(-1, dp(1)))
+            if (index > 0) list.addView(View(this).apply { setBackgroundColor(if (palette.light) palette.stroke else 0x338C8CD8) }, LinearLayout.LayoutParams(-1, dp(1)))
             holidayRow(holiday, today, list)
         }
         if (all.size > shown.size) {
@@ -299,9 +300,15 @@ abstract class ReminderScreen : WeatherScreen() {
         val dateBox = column().apply {
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(if (holiday.special) 0x30FFD98C else 0x404E407B)
-                setStroke(dp(1), if (holiday.special) 0x88FFD98C.toInt() else 0x668C8CD8)
+                cornerRadius = dp(12) * palette.radiusScale
+                setColor(when {
+                    palette.light -> if (holiday.special) palette.goldFill else palette.pillFill
+                    else -> if (holiday.special) 0x30FFD98C else 0x404E407B
+                })
+                setStroke(dp(1), when {
+                    palette.light -> if (holiday.special) palette.goldStroke else palette.pillStroke
+                    else -> if (holiday.special) 0x88FFD98C.toInt() else 0x668C8CD8
+                })
             }
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }

@@ -136,7 +136,7 @@ open class RingActivity : AlarmScreen() {
         if (ring.label.isNotBlank()) label(ring.label, 16f, header, color = mutedColor).gravity = Gravity.CENTER
         if (ring.resumed) roomyViews += label(getString(R.string.ring_resumed), 14f, header, color = mutedColor).apply { gravity = Gravity.CENTER }
         headerTime = timeLabel(ring.startedAt.format(clockFormat), 60f, header).apply { gravity = Gravity.CENTER }
-        roomyViews += AstralPlanet(this).also { header.addView(it, LinearLayout.LayoutParams(-1, dp(112))) }
+        if (palette.stars) roomyViews += AstralPlanet(this).also { header.addView(it, LinearLayout.LayoutParams(-1, dp(112))) }
         if (isPreview) {
             label(getString(R.string.preview_note), 14f, header, color = mutedColor)
             button(getString(R.string.preview_close), header, primary = false) {
@@ -201,26 +201,43 @@ open class RingActivity : AlarmScreen() {
         layout()
         (panel.parent as? View)?.background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xFF1B1A4E.toInt(), 0xFF4A3591.toInt(), 0xFF9A5BA8.toInt(), 0xFFE7929A.toInt()))
+            palette.reminderGradient)
         fun centered(view: android.widget.TextView) = view.apply { gravity = Gravity.CENTER }
         panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
-        iconBadge(R.drawable.ic_reminder, panel, size = 76, from = 0x55FFFFFF, to = 0x22FFFFFF).apply {
+        iconBadge(R.drawable.ic_reminder, panel, size = 76, from = 0x55FFFFFF, to = 0x22FFFFFF, tint = palette.reminderText).apply {
             (layoutParams as LinearLayout.LayoutParams).gravity = Gravity.CENTER_HORIZONTAL
         }
-        centered(label(getString(R.string.reminder_screen_label), 15f, color = 0xFFE9E2FF.toInt())).apply {
+        centered(label(getString(R.string.reminder_screen_label), 15f, color = if (palette.light) palette.reminderMuted else 0xFFE9E2FF.toInt())).apply {
             letterSpacing = .14f
             setAllCaps(true)
             setPadding(0, dp(14), 0, 0)
         }
-        centered(timeLabel(ring.startedAt.format(clockFormat), 72f))
-        centered(label(ring.label, 32f, bold = true)).apply {
+        centered(timeLabel(ring.startedAt.format(clockFormat), 72f, color = palette.reminderText))
+        centered(label(ring.label, 32f, bold = true, color = palette.reminderText)).apply {
             accessibilityHeading()
+            typeface = palette.headline
             setPadding(0, dp(8), 0, dp(4))
         }
-        if (ring.note.isNotBlank()) centered(label(ring.note, 18f, color = 0xFFF3ECFF.toInt()))
+        if (ring.note.isNotBlank()) centered(label(ring.note, 18f, color = palette.reminderMuted))
         panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1.4f))
-        button(getString(R.string.reminder_done)) { send(RingService.DISMISS, ring) }
-        if (Alarms(this).canSchedule()) button(getString(R.string.snooze_5), primary = false) { send(RingService.SNOOZE, ring) }
+        val done = button(getString(R.string.reminder_done)) { send(RingService.DISMISS, ring) }
+        val snooze = if (Alarms(this).canSchedule()) button(getString(R.string.snooze_5), primary = false) { send(RingService.SNOOZE, ring) } else null
+        if (palette.light) {
+            // On the light themes' gradients: a filled Done and an outlined Snooze in the screen's own colors.
+            done.background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(palette.ripple),
+                android.graphics.drawable.GradientDrawable().apply {
+                    setColor(palette.reminderDoneFill)
+                    cornerRadius = dp(18) * palette.radiusScale
+                }, null)
+            done.setTextColor(palette.reminderDoneText)
+            snooze?.background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(palette.ripple),
+                android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0x00000000)
+                    cornerRadius = dp(18) * palette.radiusScale
+                    setStroke(dp(2), palette.reminderSnooze)
+                }, null)
+            snooze?.setTextColor(palette.reminderSnooze)
+        }
     }
 
     private fun shapeName(shape: Int) = getString(ShapeMission.nameRes[shape])

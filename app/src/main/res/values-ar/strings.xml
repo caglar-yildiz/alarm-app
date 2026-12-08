@@ -563,4 +563,8 @@
     <string name="vacation_start_value">اليوم الأول: %s</string>
     <string name="vacation_end_value">اليوم الأخير: %s</string>
     <string name="vacation_turn_on">تفعيل وضع العطلة</string>
+    <string name="theme_title">المظهر</string>
+    <string name="theme_astral_description">سماء ليل عميقة، المظهر الأصلي</string>
+    <string name="theme_safak_description">دافئ ومشرق، ضوء الصباح</string>
+    <string name="theme_kutup_description">بسيط وبارد وواضح</string>
 </resources>

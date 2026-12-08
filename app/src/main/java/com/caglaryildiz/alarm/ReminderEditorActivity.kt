@@ -95,7 +95,7 @@ class ReminderEditorActivity : AlarmScreen() {
         button(getString(R.string.cancel), primary = false) { finish() }
         original?.let { existing ->
             button(getString(R.string.reminder_delete), primary = false, destructive = true) {
-                AlertDialog.Builder(this, R.style.AstralDialogTheme).setTitle(getString(R.string.reminder_delete_confirm))
+                AlertDialog.Builder(this, dialogTheme).setTitle(getString(R.string.reminder_delete_confirm))
                     .setNegativeButton(getString(R.string.cancel), null)
                     .setPositiveButton(getString(R.string.delete)) { _, _ ->
                         reminders.delete(existing.id)
@@ -109,8 +109,8 @@ class ReminderEditorActivity : AlarmScreen() {
     private fun input(parent: LinearLayout, hint: String, value: String, max: Int, size: Float) = EditText(this).apply {
         this.hint = hint
         contentDescription = hint
-        setHintTextColor(0x99C0C4E1.toInt())
-        setTextColor(android.graphics.Color.WHITE)
+        setHintTextColor(if (palette.light) palette.hint else 0x99C0C4E1.toInt())
+        setTextColor(inkColor)
         textSize = size
         filters = arrayOf(InputFilter.LengthFilter(max))
         inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -145,16 +145,16 @@ class ReminderEditorActivity : AlarmScreen() {
             val selected = option == chosen
             view.isSelected = selected
             view.background = android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x35FFFFFF),
-                if (selected) glass(0xFF9BDFFF.toInt(), 0xFFC3A0FC.toInt(), 18) else glass(0xA6253152.toInt(), 0xA42F2149.toInt(), 18),
+                android.content.res.ColorStateList.valueOf(palette.ripple),
+                if (selected) glass(palette.primaryFrom, palette.primaryTo, 18) else glass(palette.secondaryFrom, palette.secondaryTo, 18),
                 null)
-            view.setTextColor(if (selected) midnight else accentColor)
+            view.setTextColor(if (selected) midnight else palette.secondaryText)
         }
     }
 
     private fun pickDate() {
         val today = LocalDate.now()
-        DatePickerDialog(this, R.style.AstralDialogTheme, { _, year, month, day ->
+        DatePickerDialog(this, dialogTheme, { _, year, month, day ->
             date = LocalDate.of(year, month + 1, day)
             if (repeat == ReminderRepeat.WEEKLY && days.isEmpty()) days = setOf(date.dayOfWeek.value)
             update()
@@ -171,7 +171,7 @@ class ReminderEditorActivity : AlarmScreen() {
     }
 
     private fun pickTime() {
-        TimePickerDialog(this, R.style.AstralDialogTheme, { _, hour, minute ->
+        TimePickerDialog(this, dialogTheme, { _, hour, minute ->
             time = LocalTime.of(hour, minute)
             update()
         }, time.hour, time.minute, true).show()
@@ -179,7 +179,7 @@ class ReminderEditorActivity : AlarmScreen() {
 
     private fun pickRepeat() {
         val options = ReminderRepeat.entries
-        AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.reminder_repeat))
             .setSingleChoiceItems(options.map { getString(it.labelRes) }.toTypedArray(), repeat.ordinal) { dialog, index ->
                 dialog.dismiss()
@@ -192,7 +192,7 @@ class ReminderEditorActivity : AlarmScreen() {
     }
 
     private fun pickDays() {
-        val themed = ContextThemeWrapper(this, R.style.AstralDialogTheme)
+        val themed = ContextThemeWrapper(this, dialogTheme)
         val box = LinearLayout(themed).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(4), dp(12), dp(8))
@@ -225,7 +225,7 @@ class ReminderEditorActivity : AlarmScreen() {
         }
         val values = listOf(0, 1, 7)
         val names = listOf(R.string.reminder_lead_none, R.string.reminder_lead_day, R.string.reminder_lead_week).map(::getString)
-        AlertDialog.Builder(this, R.style.AstralDialogTheme)
+        AlertDialog.Builder(this, dialogTheme)
             .setTitle(getString(R.string.reminder_lead))
             .setSingleChoiceItems(names.toTypedArray(), values.indexOf(leadDays).coerceAtLeast(0)) { dialog, index ->
                 dialog.dismiss()

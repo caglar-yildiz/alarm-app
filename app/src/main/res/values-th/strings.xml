@@ -513,4 +513,8 @@
     <string name="vacation_start_value">วันแรก: %s</string>
     <string name="vacation_end_value">วันสุดท้าย: %s</string>
     <string name="vacation_turn_on">เปิดโหมดวันหยุด</string>
+    <string name="theme_title">ธีม</string>
+    <string name="theme_astral_description">ท้องฟ้ายามค่ำคืน รูปลักษณ์ดั้งเดิม</string>
+    <string name="theme_safak_description">อบอุ่นและสว่าง แสงยามเช้า</string>
+    <string name="theme_kutup_description">เรียบง่าย เย็นตา คมชัด</string>
 </resources>

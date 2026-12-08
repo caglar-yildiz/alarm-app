@@ -286,16 +286,16 @@ internal class HourlyChart(context: Context, private val hours: List<WeatherHour
             WeatherArt.draw(canvas, paint, hour.sky, hour.night, x, 46 * density, 34 * density)
 
             text.textSize = sp(14.5f)
-            text.color = android.graphics.Color.WHITE
+            text.color = inkColor
             canvas.drawText("${hour.temp.roundToInt()}°", x, y - 10 * density, text)
 
-            paint.color = if (first) goldColor else 0xFFEDE8FF.toInt()
+            paint.color = if (first) goldColor else if (palette.light) mutedColor else 0xFFEDE8FF.toInt()
             canvas.drawCircle(x, y, (if (first) 4.5f else 3.2f) * density, paint)
 
             if (hour.precip >= 0.1) {
                 text.textSize = sp(11.5f)
                 text.typeface = Typeface.DEFAULT
-                text.color = 0xFF8FD0FF.toInt()
+                text.color = if (palette.light) palette.info else 0xFF8FD0FF.toInt()
                 canvas.drawText(formatPrecip(hour.precip), x, 172 * density, text)
             }
         }
@@ -322,7 +322,7 @@ internal class TemperatureRange(
         val y = height / 2f
         val radius = thickness / 2
         paint.shader = null
-        paint.color = 0x3D8C8CD8
+        paint.color = if (palette.light) palette.stroke else 0x3D8C8CD8
         canvas.drawRoundRect(0f, y - radius, width.toFloat(), y + radius, radius, radius, paint)
         val span = (weekHigh - weekLow).coerceAtLeast(1.0)
         val start = ((low - weekLow) / span * width).toFloat()
