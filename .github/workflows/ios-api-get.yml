@@ -1,0 +1,39 @@
+name: iOS API look-up
+
+# Read-only: prints App Store Connect API answers for the given GET paths (ios/scripts/asc_get.py),
+# to look into a problem. Nothing is changed.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "GET paths, separated by spaces ({app} = BENG's app id)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  get:
+    name: Look up
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: app-store-signing
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Look up
+        env:
+          PATHS: ${{ inputs.paths }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          cd ios/scripts
+          read -ra list <<< "$PATHS"
+          "$RUNNER_TEMP/venv/bin/python" asc_get.py "${list[@]}"
