@@ -45,6 +45,11 @@ def explain(plan, shot, group):
             print(f"    localization {a['locale']}: {a.get('state')}, name {a.get('name')!r}, description {a.get('description')!r}")
     prices = call("GET", f"/subscriptions/{plan['id']}/prices?limit=200&include=territory")
     print(f"    prices: {len(prices['data'])}{'+' if prices.get('links', {}).get('next') else ''}")
+    for item in prices["data"]:
+        territory = (item["relationships"].get("territory", {}).get("data") or {}).get("id")
+        if territory in ("USA", "TUR") or item is prices["data"][0]:
+            print(f"    price {territory}: {item['attributes']}")
+    print(f"    prices with a start date: {sum(1 for i in prices['data'] if i['attributes'].get('startDate'))}")
     availability = call("GET", f"/subscriptions/{plan['id']}/subscriptionAvailability", allow=(404,)).get("data")
     if availability:
         territories = call("GET", f"/subscriptionAvailabilities/{availability['id']}/availableTerritories?limit=200")
