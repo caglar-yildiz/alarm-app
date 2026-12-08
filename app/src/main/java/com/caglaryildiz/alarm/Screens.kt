@@ -73,14 +73,17 @@ abstract class AlarmScreen : Activity() {
     @Suppress("DEPRECATION")
     private fun applySystemBars(theme: Palette) {
         if (!theme.light) return
+        // Before setContentView the window has no decor yet, and window.insetsController then throws a
+        // NullPointerException (a cold start on Şafak or Kutup crashed). Reading decorView creates it.
+        val decor = window.decorView
         if (Build.VERSION.SDK_INT >= 30) {
             val bars = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(bars, bars)
+            decor.windowInsetsController?.setSystemBarsAppearance(bars, bars)
         } else {
-            var flags = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            var flags = decor.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             if (Build.VERSION.SDK_INT >= 27) flags = flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-            window.decorView.systemUiVisibility = flags
+            decor.systemUiVisibility = flags
         }
     }
 
