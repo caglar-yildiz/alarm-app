@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>BENG – Reklam Videosu (TR)</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1021;font-family:Inter,"Noto Sans",sans-serif;color:#fff}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(1200px 900px at 50% 20%,#2a2f6e 0%,#0B1021 70%)}
+.scene{position:absolute;inset:0;padding:120px 80px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+h1{font-size:104px;line-height:1.08;font-weight:800;letter-spacing:-2px}
+h2{font-size:64px;line-height:1.15;font-weight:700;color:#C5BAFF}
+p.sub{font-size:48px;color:#C0C4E1;margin-top:36px;line-height:1.3}
+.grad{background:linear-gradient(90deg,#9BDFFF,#C3A0FC);-webkit-background-clip:text;color:transparent}
+.gold{color:#FFD98C}
+.card{background:linear-gradient(135deg,#242F58,#37204F);border:3px solid #5b5fa8;border-radius:56px;padding:56px;width:880px}
+.clock{font-size:260px;font-weight:800;letter-spacing:-6px;line-height:1}
+.pill{display:inline-block;font-size:44px;padding:22px 44px;border-radius:999px;background:#4E407B;border:3px solid #8C8CD8;color:#E7DFFF;margin:12px}
+.btn{font-size:54px;font-weight:800;color:#0B1021;padding:36px 80px;border-radius:999px;background:linear-gradient(90deg,#9BDFFF,#C3A0FC);display:inline-block}
+.stars{position:absolute;inset:0}
+.star{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff}
+.logo{width:220px;height:220px;border-radius:56px;background:linear-gradient(135deg,#5B4BC4,#2B3C86);border:4px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900;margin-bottom:48px}
+.ans{font-size:150px;font-weight:800;margin-top:24px;height:170px}
+.caret{display:inline-block;width:8px;height:130px;background:#9BDFFF;vertical-align:middle;margin-left:6px}
+.ok{color:#9BE8C0}
+</style></head><body>
+<div id="stage">
+ <div class="stars" id="stars"></div>
+
+ <!-- 1: sorun -->
+ <div class="scene" id="s1">
+  <div class="card"><div class="gold" style="font-size:52px;font-weight:700">⏰ Alarm</div><div class="clock" id="c1">06:30</div></div>
+  <h1 style="margin-top:90px">Alarmı kapattın.<br><span class="grad">Yine uyudun.</span></h1>
+ </div>
+
+ <!-- 2: çözüm -->
+ <div class="scene" id="s2">
+  <div class="logo">B</div>
+  <h1>BENG ile alarm,<br><span class="grad">ancak kalkınca</span><br>susar.</h1>
+ </div>
+
+ <!-- 3: matematik -->
+ <div class="scene" id="s3">
+  <h2>Görev 1 · Matematik</h2>
+  <div class="card" style="margin-top:56px"><div style="font-size:120px;font-weight:800;white-space:nowrap">27 + 48 = ?</div>
+   <div class="ans" id="ans"></div></div>
+  <p class="sub" id="okmsg" style="opacity:0">Doğru. Alarm kapandı.</p>
+ </div>
+
+ <!-- 4: görevler -->
+ <div class="scene" id="s4">
+  <h1>İstersen <span class="grad">daha da zor.</span></h1>
+  <div style="margin-top:70px">
+   <div class="pill" id="p1">📷 QR kod okut</div><br>
+   <div class="pill" id="p2">🚶 20 adım at</div><br>
+   <div class="pill" id="p3">📳 Telefonu salla</div><br>
+   <div class="pill" id="p4">🔷 Şekilleri sırayla bul</div>
+  </div>
+  <p class="sub" style="font-size:38px;margin-top:50px">Premium görevler</p>
+ </div>
+
+ <!-- 5: uyanıklık kontrolü -->
+ <div class="scene" id="s5">
+  <h2>Uyanıklık kontrolü</h2>
+  <div class="card" style="margin-top:56px">
+   <div style="font-size:76px;font-weight:800">Uyanık mısın?</div>
+   <p class="sub" style="font-size:44px;margin-top:20px">Onay vermezsen alarm yeniden çalacak.</p>
+   <div class="clock" id="cd" style="font-size:200px;margin-top:30px;color:#FFB4C4">60</div>
+   <div class="btn" style="margin-top:30px;font-size:60px">Uyanığım</div>
+  </div>
+  <p class="sub">Alarmı kapatsan bile<br>yatağa dönemezsin.</p>
+ </div>
+
+ <!-- 6: artılar -->
+ <div class="scene" id="s6">
+  <h1>Sadece <span class="grad">alarm.</span></h1>
+  <div style="margin-top:70px">
+   <div class="pill" id="f1">🚫 Reklam yok</div><br>
+   <div class="pill" id="f2">👤 Hesap yok</div><br>
+   <div class="pill" id="f3">🌍 14 dil</div><br>
+   <div class="pill" id="f4">📱 Alarmların telefonunda kalır</div>
+  </div>
+ </div>
+
+ <!-- 7: CTA -->
+ <div class="scene" id="s7">
+  <div class="logo">B</div>
+  <h1 style="font-size:120px">BENG Alarm</h1>
+  <h2 style="margin-top:30px">Yataktan kaldıran görevler</h2>
+  <div style="margin-top:90px"><div class="btn">Şimdi indir</div></div>
+  <p class="sub" style="font-size:38px">Yeni aboneler Premium'u 7 gün ücretsiz dener.</p>
+ </div>
+</div>
+<script>
+const DUR=21;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+// sahne aralıkları [başla, bitir]
+const S={s1:[0,3.2],s2:[3,6.2],s3:[6,10.2],s4:[10,13.2],s5:[13,16.2],s6:[16,18.7],s7:[18.5,21]};
+// yıldızlar
+(function(){const st=document.getElementById('stars');let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const d=document.createElement('div');d.className='star';d.style.left=rnd()*1080+'px';d.style.top=rnd()*1920+'px';d.style.opacity=.2+rnd()*.6;d.dataset.p=rnd()*6.28;st.appendChild(d);}})();
+function sceneAlpha(id,t){const [a,b]=S[id];const fin=ease((t-a)/0.35),fout=1-ease((t-(b-0.35))/0.35);return clamp(Math.min(fin,fout));}
+function pop(el,t,start,i=0){const k=ease((t-start-i*0.25)/0.45);el.style.opacity=k;el.style.transform=`translateY(${(1-k)*50}px) scale(${.92+.08*k})`;}
+function render(t){
+ document.querySelectorAll('.star').forEach(s=>{s.style.opacity=.25+.6*Math.abs(Math.sin(t*1.5+ +s.dataset.p));});
+ for(const id in S){const el=document.getElementById(id);const a=sceneAlpha(id,t);el.style.opacity=a;el.style.transform=`translateY(${(1-a)*30}px)`;}
+ // s1: titreyen alarm
+ const c1=document.getElementById('c1');c1.style.transform=`translateX(${t<3?Math.sin(t*60)*6:0}px) rotate(${Math.sin(t*50)*1.2}deg)`;
+ // s3: yazma
+ const ans=document.getElementById('ans');const ts=t-6.9;const txt=ts<0.6?'':ts<1.2?'7':'75';
+ const done=ts>2.2;ans.innerHTML=(done?'<span class="ok">75 ✓</span>':txt+'<span class="caret" style="opacity:'+(Math.floor(t*2)%2?0:1)+'"></span>');
+ document.getElementById('okmsg').style.opacity=ease((ts-2.2)/0.4);
+ // s4
+ ['p1','p2','p3','p4'].forEach((id,i)=>pop(document.getElementById(id),t,10.5,i));
+ // s5 geri sayım
+ const cd=Math.max(0,60-Math.floor(clamp((t-13.6)/2.4)*60));document.getElementById('cd').textContent=cd;
+ // s6
+ ['f1','f2','f3','f4'].forEach((id,i)=>pop(document.getElementById(id),t,16.3,i));
+}
+render(0);
+</script></body></html>
