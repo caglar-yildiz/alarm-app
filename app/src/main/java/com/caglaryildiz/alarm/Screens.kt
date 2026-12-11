@@ -921,14 +921,18 @@ class MainActivity : ReminderScreen() {
 
     private fun showBedtime() {
         val bedtime = Bedtime(this)
-        val hero = card()
-        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        hero.addView(top, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        iconBadge(R.drawable.ic_bedtime, top, 60, 0xFF5B4BC4.toInt(), 0xFF1E2A5E.toInt())
-        label(getString(R.string.bedtime_headline), 19f, top, bold = true).layoutParams =
-            LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(14) }
-        label(getString(R.string.bedtime_description), 15f, hero, color = mutedColor).setPadding(0, dp(12), 0, dp(4))
-        sleepNowLabel(hero)
+        val nextAlarm = bedtime.nextAlarm()
+        if (nextAlarm != null) {
+            showSleepPlan(bedtime, nextAlarm)
+        } else {
+            val hero = card()
+            val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            hero.addView(top, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            iconBadge(R.drawable.ic_bedtime, top, 60, 0xFF5B4BC4.toInt(), 0xFF1E2A5E.toInt())
+            label(getString(R.string.bedtime_headline), 19f, top, bold = true).layoutParams =
+                LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(14) }
+            label(getString(R.string.bedtime_description), 15f, hero, color = mutedColor).setPadding(0, dp(12), 0, dp(4))
+        }
 
         val settings = card()
         settings.addView(Switch(this).apply {
@@ -964,6 +968,10 @@ class MainActivity : ReminderScreen() {
         choices(getString(R.string.bedtime_goal), Bedtime.GOALS, bedtime.goal, { sleepDuration(this, it) }) { bedtime.goal = it }
         choices(getString(R.string.bedtime_lead), Bedtime.LEADS, bedtime.lead,
             { getString(R.string.minutes_short, it) }) { bedtime.lead = it }
+        val wakeOn = premiumAccess.unlocked && wake.enabled
+        button(if (wakeOn) getString(R.string.wake_chip_on, wake.delay) else getString(R.string.wake_chip_off), settings, primary = false) {
+            openTool(Tool.WAKE)
+        }
         if (bedtime.enabled) {
             val next = bedtime.nextReminder
             label(if (next > 0) getString(R.string.bedtime_next,
@@ -973,12 +981,81 @@ class MainActivity : ReminderScreen() {
         }
     }
 
-    /** "Sleep now and you get 7 h 40 min" when the next real alarm is within a night's reach. */
-    private fun sleepNowLabel(parent: LinearLayout) {
-        val next = Bedtime(this).nextAlarm() ?: return
-        val minutes = ((next - System.currentTimeMillis()) / 60_000L).toInt()
-        if (minutes !in 60..16 * 60) return
-        label(getString(R.string.bedtime_sleep_now, sleepDuration(this, minutes)), 14f, parent, color = if (palette.light) palette.soft else 0xFFC9C3F0.toInt())
+    /** Minutes of sleep you get if you go to bed now, when the next real alarm is within a night's reach. */
+    private fun sleepNowMinutes(): Int? {
+        val next = Bedtime(this).nextAlarm() ?: return null
+        return ((next - System.currentTimeMillis()) / 60_000L).toInt().takeIf { it in 60..16 * 60 }
+    }
+
+    /** The night at a glance: a 24-hour dial from bedtime to the next alarm, and the two times as tiles. */
+    private fun showSleepPlan(bedtime: Bedtime, nextAlarm: Long) {
+        val wakeTime = Instant.ofEpochMilli(nextAlarm).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+        val bedTime = wakeTime.minusMinutes(bedtime.goal.toLong())
+        val bedMinute = bedTime.hour * 60 + bedTime.minute
+        val wakeMinute = wakeTime.hour * 60 + wakeTime.minute
+
+        val plan = card().apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), dp(18), dp(16), dp(14))
+        }
+        val dial = SleepDialView(this).apply {
+            bedtimeMinute = bedMinute
+            this.wakeMinute = wakeMinute
+            sleepMinutes = bedtime.goal
+            hoursText = getString(R.string.duration_hours, bedtime.goal / 60)
+            minutesText = if (bedtime.goal % 60 == 0) "" else getString(R.string.minutes_short, bedtime.goal % 60)
+            contentDescription = getString(R.string.sleep_dial_description,
+                bedTime.format(clockFormat), wakeTime.format(clockFormat), sleepDuration(this@MainActivity, bedtime.goal))
+        }
+        plan.addView(dial, LinearLayout.LayoutParams(dp(270), dp(270)))
+        sleepNowMinutes()?.let { minutes ->
+            val text = if (minutes >= bedtime.goal) R.string.sleep_goal_met else R.string.sleep_goal_short
+            pill(getString(text, sleepDuration(this, bedtime.goal)), plan).layoutParams =
+                LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) }
+        }
+
+        val tiles = LinearLayout(this).apply { isBaselineAligned = false }
+        panel.addView(tiles, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        fun tile(title: Int, time: String, filled: Boolean) {
+            val (from, to, ink) = when {
+                !filled -> Triple(palette.cardFrom, palette.cardTo, if (palette.light) palette.accent else palette.gold)
+                palette.id == ThemeId.SAFAK -> Triple(0xFFFFD8B0.toInt(), 0xFFF59A6B.toInt(), 0xFF2A1012.toInt())
+                else -> Triple(palette.primaryFrom, palette.primaryTo, palette.primaryText)
+            }
+            val box = column().apply {
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                background = if (filled) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(from, to)).apply {
+                    cornerRadius = dp(20) * palette.radiusScale
+                } else glass(from, to, 20)
+                contentDescription = "${getString(title)} $time"
+            }
+            label(getString(title), 13f, box, bold = true, color = if (filled) ink else mutedColor).setPadding(0, 0, 0, 0)
+            timeLabel(time, 30f, box, color = ink).apply { setPadding(0, 0, 0, 0) }
+            tiles.addView(box, LinearLayout.LayoutParams(0, -2, 1f).apply { if (filled) marginEnd = dp(7) else marginStart = dp(7) })
+        }
+        tile(R.string.sleep_bedtime_label, bedTime.format(clockFormat), true)
+        tile(R.string.sleep_wake_label, wakeTime.format(clockFormat), false)
+    }
+
+    /** The home screen's sleep summary: how long you would sleep if you went to bed now, against your goal. */
+    private fun showSleepSummary() {
+        val minutes = sleepNowMinutes() ?: return
+        val goal = Bedtime(this).goal
+        val percent = (minutes * 100 / goal).coerceIn(0, 100)
+        val box = card()
+        label(getString(R.string.sleep_time_title), 14f, box, color = mutedColor).setPadding(0, 0, 0, 0)
+        timeLabel(sleepDuration(this, minutes), 34f, box).setPadding(0, dp(2), 0, dp(6))
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        box.addView(row, LinearLayout.LayoutParams(-1, -2))
+        iconBadge(R.drawable.ic_bedtime, row, 44)
+        label(getString(R.string.sleep_percent, percent), 26f, row, bold = true).layoutParams =
+            LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12) }
+        label(getString(R.string.sleep_percent_of, sleepDuration(this, goal)), 13.5f, row, color = mutedColor).layoutParams =
+            LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10) }
+        val streak = WakeStats(this).summary().streak
+        if (streak > 0) {
+            label(resources.getQuantityString(R.plurals.stats_streak_status, streak, streak), 13.5f, row, color = palette.success)
+        }
     }
 
     private fun showStats() {
@@ -1382,6 +1459,7 @@ class MainActivity : ReminderScreen() {
         showMissingPermissions()
         val all = alarms.all().sortedBy { it.time }
         showNextAlarm(all)
+        if (alarms.canSchedule()) showSleepSummary()
         button(getString(R.string.add_alarm)) { openEditor(null) }
         if (all.isNotEmpty()) showReliability()
         label(getString(R.string.my_alarms), 22f, bold = true).apply {
@@ -1419,8 +1497,7 @@ class MainActivity : ReminderScreen() {
                 }
             }
         }
-        if (alarms.canSchedule()) sleepNowLabel(details)
-        row.addView(AstralPlanet(this), LinearLayout.LayoutParams(dp(112), dp(96)).apply { marginStart = dp(4) })
+        row.addView(SleepHeroView(this), LinearLayout.LayoutParams(dp(112), dp(96)).apply { marginStart = dp(4) })
 
         // Wake check stays visible from the home screen: status at a glance, one tap to its settings.
         val wakeOn = premiumAccess.unlocked && wake.enabled
